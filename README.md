@@ -197,4 +197,8 @@ EchoDOM.setPronunciations({
 
 ## Lisans / License
 
-MIT
+**CC BY 4.0 (Creative Commons Attribution 4.0 International)** — Ticari veya ticari olmayan tüm projelerde ücretsiz kullanılabilir; sitenin görünür bir yerinde (ör. alt bilgi/footer veya erişilebilirlik sayfasında) atıf verilmesi gereklidir:
+
+```html
+Powered by <a href="https://github.com/tekneenes/echoDOM">EchoDOM.js</a>
+```

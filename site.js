@@ -8,9 +8,11 @@
       navDemo: 'Canlı Demo',
       navDocs: 'Dokümantasyon',
       navListen: 'Siteyi Dinle',
+      footerHome: 'Ana Sayfa',
       footerDemo: 'Canlı Demo',
       footerDocs: 'Dokümantasyon',
       footerGithub: 'GitHub',
+      footerLicense: 'CC BY 4.0 (Atıf Gereklidir)',
       copy: 'Kopyala',
       copied: 'Kopyalandı ✓',
     },
@@ -20,9 +22,11 @@
       navDemo: 'Live Demo',
       navDocs: 'Documentation',
       navListen: 'Listen to Page',
+      footerHome: 'Home',
       footerDemo: 'Live Demo',
       footerDocs: 'Documentation',
       footerGithub: 'GitHub',
+      footerLicense: 'CC BY 4.0 (Attribution Required)',
       copy: 'Copy',
       copied: 'Copied ✓',
     },
@@ -32,9 +36,11 @@
       navDemo: 'Live-Demo',
       navDocs: 'Dokumentation',
       navListen: 'Seite anhören',
+      footerHome: 'Startseite',
       footerDemo: 'Live-Demo',
       footerDocs: 'Dokumentation',
       footerGithub: 'GitHub',
+      footerLicense: 'CC BY 4.0 (Namensnennung erforderlich)',
       copy: 'Kopieren',
       copied: 'Kopiert ✓',
     },
@@ -100,11 +106,11 @@
       });
     }
 
-    // Dil seçici
+    // Dil seçici (varsayılan: İngilizce)
     const langSelect = document.getElementById('site-lang-select');
-    let savedLang = 'tr';
+    let savedLang = 'en';
     try {
-      savedLang = localStorage.getItem('echodom_site_lang') || 'tr';
+      savedLang = localStorage.getItem('echodom_site_lang') || 'en';
     } catch (_) {}
 
     if (langSelect) {

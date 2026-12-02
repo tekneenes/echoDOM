@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EchoDOM.js — Canlı Etkileşimli Demo</title>
+  <title>EchoDOM.js — Interactive Demo</title>
   <meta name="description" content="EchoDOM.js canlı test ortamı: ekran odaklı okuma, erişilebilir formlar, tablo sütun bağlamı, mod sınırlama ve 10 dilde telaffuz." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='20' cy='32' r='7' fill='%23fff'/%3E%3Cpath d='M32 21a15 15 0 0 1 0 22' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M41 13a26 26 0 0 1 0 38' fill='none' stroke='%2393c5fd' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
 
@@ -65,8 +65,8 @@
 
       <div class="nav-actions">
         <select id="site-lang-select" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
           <option value="tr">TR</option>
-          <option value="en">EN</option>
           <option value="de">DE</option>
         </select>
         <button type="button" class="btn primary sm" data-echodom-toggle>
@@ -203,9 +203,9 @@
 
   <footer class="site-footer">
     <div class="container">
-      <strong>EchoDOM.js</strong> · MIT ·
-      <a href="./index.html">Ana Sayfa</a> ·
-      <a href="./docs.html" data-i18n="footerDocs">Dokümantasyon</a> ·
+      <strong>EchoDOM.js</strong> · <span data-i18n="footerLicense">CC BY 4.0 (Attribution Required)</span> ·
+      <a href="./index.html" data-i18n="footerHome">Home</a> ·
+      <a href="./docs.html" data-i18n="footerDocs">Documentation</a> ·
       <a href="https://github.com/tekneenes/echoDOM" target="_blank" rel="noopener" data-i18n="footerGithub">GitHub</a>
     </div>
   </footer>

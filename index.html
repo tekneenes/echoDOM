@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EchoDOM.js — Tek Satır Kod ile Konuşan &amp; Erişilebilir Web Siteleri</title>
+  <title>EchoDOM.js — One Line of Code for Speaking &amp; Accessible Websites</title>
   <meta name="description" content="EchoDOM.js, harici sunucu veya ücretli API gerektirmeden ziyaretçinin kendi cihazındaki ses motoruyla web sitelerini sesli okunabilir hale getiren sıfır bağımlılıklı JavaScript erişilebilirlik kütüphanesidir." />
   <meta name="keywords" content="EchoDOM, web accessibility, a11y, text to speech, javascript tts, görme engelli web, sesli okuma kütüphanesi, Web Speech API" />
   <meta name="robots" content="index, follow" />
@@ -60,8 +60,8 @@
 
       <div class="nav-actions">
         <select id="site-lang-select" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
           <option value="tr">TR</option>
-          <option value="en">EN</option>
           <option value="de">DE</option>
         </select>
         <button type="button" class="btn primary sm" data-echodom-toggle>
@@ -81,19 +81,18 @@
 
   <main>
     <section class="hero container">
-      <div class="badge" data-i18n="heroBadge">v1.6.0 · Sıfır Bağımlılık · 10 Dil Desteği · MIT</div>
-      <h1 data-i18n-html="heroTitle">Tek satır kod. <span>Konuşan</span> ve erişilebilir web siteleri.</h1>
+      <div class="badge" data-i18n="heroBadge">v1.6.0 · Zero Dependencies · 10 Languages · CC BY 4.0</div>
+      <h1 data-i18n-html="heroTitle">One line of code. <span>Speaking</span> &amp; accessible websites.</h1>
       <p class="lead" data-i18n="heroLead">
-        Her yazı için ayrı ses kaydı yapmaya veya ücretli bulut servislerine bağlanmaya son.
-        EchoDOM, ziyaretçinin kendi cihazındaki ses motorunu kullanarak başlıkları, paragrafları, formları ve tabloları akıllıca seslendirir.
+        No audio recordings or paid cloud TTS APIs needed. EchoDOM uses the visitor's native device speech engine to read headings, paragraphs, forms, and tables intelligently.
       </p>
 
       <div class="hero-actions" data-echodom-ignore>
         <button type="button" class="btn primary" data-echodom-toggle data-i18n="heroListen">
-          🔊 Bu Sayfayı Dinle (Alt + R)
+          🔊 Listen to This Page (Alt + R)
         </button>
-        <a href="./demo.html" class="btn" data-i18n="heroDemo">Canlı Demo'yu Aç</a>
-        <a href="./docs.html" class="btn" data-i18n="heroDocs">Dokümantasyon</a>
+        <a href="./demo.html" class="btn" data-i18n="heroDemo">Open Live Demo</a>
+        <a href="./docs.html" class="btn" data-i18n="heroDocs">Documentation</a>
       </div>
 
       <div class="snippet-box" data-echodom-ignore>
@@ -202,9 +201,9 @@ EchoDOM.setModes(['viewport', 'forms']);
 
   <footer class="site-footer">
     <div class="container">
-      <strong>EchoDOM.js</strong> · MIT ·
-      <a href="./demo.html" data-i18n="footerDemo">Canlı Demo</a> ·
-      <a href="./docs.html" data-i18n="footerDocs">Dokümantasyon</a> ·
+      <strong>EchoDOM.js</strong> · <span data-i18n="footerLicense">CC BY 4.0 (Attribution Required)</span> ·
+      <a href="./demo.html" data-i18n="footerDemo">Live Demo</a> ·
+      <a href="./docs.html" data-i18n="footerDocs">Documentation</a> ·
       <a href="https://github.com/tekneenes/echoDOM" target="_blank" rel="noopener" data-i18n="footerGithub">GitHub</a>
     </div>
   </footer>
@@ -212,7 +211,7 @@ EchoDOM.setModes(['viewport', 'forms']);
   <script>
     window.PAGE_I18N = {
       tr: {
-        heroBadge: 'v1.6.0 · Sıfır Bağımlılık · 10 Dil Desteği · MIT',
+        heroBadge: 'v1.6.0 · Sıfır Bağımlılık · 10 Dil Desteği · CC BY 4.0',
         heroTitle: 'Tek satır kod. <span>Konuşan</span> ve erişilebilir web siteleri.',
         heroLead: 'Her yazı için ayrı ses kaydı yapmaya veya ücretli bulut servislerine bağlanmaya son. EchoDOM, ziyaretçinin kendi cihazındaki ses motorunu kullanarak başlıkları, paragrafları, formları ve tabloları akıllıca seslendirir.',
         heroListen: '🔊 Bu Sayfayı Dinle (Alt + R)',
@@ -245,7 +244,7 @@ EchoDOM.setModes(['viewport', 'forms']);
         showAllBtn: 'Tüm Modlar',
       },
       en: {
-        heroBadge: 'v1.6.0 · Zero Dependencies · 10 Languages · MIT',
+        heroBadge: 'v1.6.0 · Zero Dependencies · 10 Languages · CC BY 4.0',
         heroTitle: 'One line of code. <span>Speaking</span> & accessible websites.',
         heroLead: 'No audio recordings or paid cloud TTS APIs needed. EchoDOM uses the visitor\'s native device speech engine to read headings, paragraphs, forms, and tables intelligently.',
         heroListen: '🔊 Listen to This Page (Alt + R)',
@@ -278,7 +277,7 @@ EchoDOM.setModes(['viewport', 'forms']);
         showAllBtn: 'All Modes',
       },
       de: {
-        heroBadge: 'v1.6.0 · Keine Abhängigkeiten · 10 Sprachen · MIT',
+        heroBadge: 'v1.6.0 · Keine Abhängigkeiten · 10 Sprachen · CC BY 4.0',
         heroTitle: 'Eine Zeile Code. <span>Sprechende</span> & barrierefreie Websites.',
         heroLead: 'Keine Audioaufnahmen oder kostenpflichtigen Cloud-APIs nötig. EchoDOM nutzt die Sprachausgabe des Besuchergeräts für Überschriften, Texte, Formulare und Tabellen.',
         heroListen: '🔊 Seite anhören (Alt + R)',
