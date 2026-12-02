@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoDOM.js — Resmi Dokümantasyon</title>
+  <meta name="description" content="EchoDOM.js kurulum, script öznitelikleri, setModes() mod kontrolü, window.EchoDOM API referansı, olaylar ve 10 dilde erişilebilirlik rehberi." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='20' cy='32' r='7' fill='%23fff'/%3E%3Cpath d='M32 21a15 15 0 0 1 0 22' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M41 13a26 26 0 0 1 0 38' fill='none' stroke='%2393c5fd' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="./site.css" />
+  <script src="./site.js" defer></script>
+  <script src="./echodom.min.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="./index.html" class="logo-wrap" aria-label="EchoDOM">
+        <svg class="logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#2563eb" />
+          <circle class="logo-core" cx="20" cy="32" r="7" fill="#ffffff" />
+          <path class="logo-wave-1" d="M32 21a15 15 0 0 1 0 22" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+          <path class="logo-wave-2" d="M41 13a26 26 0 0 1 0 38" fill="none" stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+        <span>EchoDOM<span style="color:var(--accent)">.js</span></span>
+      </a>
+
+      <nav class="top-links" aria-label="Main Navigation">
+        <a href="./index.html#features" data-i18n="navFeatures">Özellikler</a>
+        <a href="./index.html#showcase" data-i18n="navShowcase">Canlı Vitrin</a>
+        <a href="./demo.html" data-i18n="navDemo">Canlı Demo</a>
+        <a href="./docs.html" class="active" data-i18n="navDocs">Dokümantasyon</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="site-lang-select" class="lang-select" aria-label="Language">
+          <option value="tr">TR</option>
+          <option value="en">EN</option>
+          <option value="de">DE</option>
+        </select>
+        <button type="button" class="btn primary sm" data-echodom-toggle>
+          <span aria-hidden="true">🔊</span>
+          <span class="nav-listen-text" data-i18n="navListen">Siteyi Dinle</span>
+        </button>
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menü" aria-expanded="false">☰</button>
+      </div>
+    </div>
+    <div id="mobile-drawer" class="mobile-drawer" data-echodom-ignore>
+      <a href="./index.html#features" data-i18n="navFeatures">Özellikler</a>
+      <a href="./index.html#showcase" data-i18n="navShowcase">Canlı Vitrin</a>
+      <a href="./demo.html" data-i18n="navDemo">Canlı Demo</a>
+      <a href="./docs.html" data-i18n="navDocs">Dokümantasyon</a>
+    </div>
+  </header>
+
+  <main class="container docs-layout">
+    <aside class="docs-sidebar" aria-label="Dokümantasyon Menüsü">
+      <h3 data-i18n="docContents">İçindekiler</h3>
+      <ul>
+        <li><a href="#kurulum" data-i18n="dInstall">1. Kurulum</a></li>
+        <li><a href="#aktivasyon" data-i18n="dActivation">2. Aktivasyon Kapısı</a></li>
+        <li><a href="#script-ayarlari" data-i18n="dScript">3. Script Ayarları</a></li>
+        <li><a href="#html-nitelikleri" data-i18n="dHtml">4. HTML Nitelikleri</a></li>
+        <li><a href="#modlar" data-i18n="dModes">5. Mod Kontrolü</a></li>
+        <li><a href="#api-referansi" data-i18n="dApi">6. JavaScript API</a></li>
+        <li><a href="#form-tablo" data-i18n="dForms">7. Form, Tablo &amp; 10 Dil</a></li>
+        <li><a href="#olaylar" data-i18n="dEvents">8. Olaylar &amp; IntelliSense</a></li>
+      </ul>
+    </aside>
+
+    <div class="docs-content">
+      <section class="docs-card">
+        <div class="badge">v1.6.0 · Docs</div>
+        <h1 style="margin:0 0 10px" data-i18n="docTitle">EchoDOM.js Dokümantasyonu</h1>
+        <p style="margin:0;color:var(--muted)" data-i18n="docIntro">
+          Tek satırla entegre edilen, ekran odaklı ve 10 dil destekli erişilebilirlik kütüphanesinin eksiksiz teknik rehberi.
+        </p>
+      </section>
+
+      <section id="kurulum" class="docs-card">
+        <h2>1. Kurulum / Installation</h2>
+        <p><strong>CDN (Tek Satır HTML):</strong></p>
+        <pre class="code-block"><code>&lt;script src="https://cdn.jsdelivr.net/gh/tekneenes/echoDOM@main/echodom.min.js" defer&gt;&lt;/script&gt;</code></pre>
+        <p style="margin-top:16px"><strong>NPM / ES Module / CommonJS:</strong></p>
+        <pre class="code-block"><code>npm install echodom
+
+// ES Module (Vite, Next.js, React, Vue)
+import EchoDOM, { playVisible, speak, setModes } from 'echodom';
+
+// CommonJS
+const EchoDOM = require('echodom');</code></pre>
+      </section>
+
+      <section id="aktivasyon" class="docs-card">
+        <h2>2. Pasif Başlangıç &amp; Aktivasyon Kapısı</h2>
+        <p>EchoDOM, normal ziyaretçilerin yanlışlıkla bir tuşa basıp sesli okumayı tetiklememesi için varsayılan olarak <strong>pasif modda</strong> başlar:</p>
+        <ul>
+          <li><strong><code>Alt + R</code>:</strong> Her zaman (form kutuları dahil) sesli okumayı açar veya kapatır.</li>
+          <li><strong>Ardışık <code>2x Tab</code>:</strong> Klavye/ekran okuyucu kullanıcısını algılayıp EchoDOM'u aktif eder ve odaklanılan öğeyi seslendirir.</li>
+          <li><strong>Dokunma / Tıklama:</strong> Köşedeki <strong>Dinle</strong> veya sayfa içindeki <code>[data-echodom-toggle]</code> butonuna dokunulduğunda aktifleşir.</li>
+          <li><strong>Kapatma (<code>Esc</code>):</strong> Okumayı durdurur ve pasif moda döner. Tercih <code>localStorage</code> ile hatırlanır.</li>
+        </ul>
+      </section>
+
+      <section id="script-ayarlari" class="docs-card">
+        <h2>3. <code>&lt;script&gt;</code> Üzerinden Yapılandırma (<code>data-*</code>)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Öznitelik</th><th>Varsayılan</th><th>Açıklama</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>data-lang</code></td><td><code>&lt;html lang&gt;</code></td><td>Varsayılan okuma ve arayüz dili</td></tr>
+              <tr><td><code>data-rate</code></td><td><code>1.0</code></td><td>Okuma hızı (<code>0.5</code> – <code>2.0</code>)</td></tr>
+              <tr><td><code>data-pitch</code></td><td><code>1.0</code></td><td>Ses tonu (<code>0.5</code> – <code>2.0</code>)</td></tr>
+              <tr><td><code>data-position</code></td><td><code>bottom-right</code></td><td><code>bottom-right</code>, <code>bottom-left</code>, <code>top-right</code>, <code>top-left</code></td></tr>
+              <tr><td><code>data-offset-x</code> / <code>data-offset-y</code></td><td><code>16px</code></td><td>Köşeden piksel boşluğu (chat balonlarıyla çakışmayı önler)</td></tr>
+              <tr><td><code>data-theme</code></td><td><code>auto</code></td><td><code>auto</code>, <code>light</code>, <code>dark</code></td></tr>
+              <tr><td><code>data-modes</code></td><td><code>all</code></td><td>Örn: <code>"viewport,forms"</code> veya <code>"none"</code></td></tr>
+              <tr><td><code>data-auto-active</code></td><td><code>false</code></td><td><code>true</code> yapılırsa sayfa açılışında aktif başlar</td></tr>
+              <tr><td><code>data-auto-widget</code></td><td><code>true</code></td><td><code>false</code> yapılırsa yüzen çubuk gizlenir</td></tr>
+              <tr><td><code>data-hover-delay</code></td><td><code>300</code></td><td>Fare ile üzerine gelince okuma gecikmesi (ms)</td></tr>
+              <tr><td><code>data-selector</code></td><td><code>h1..h6, p, ...</code></td><td>Okunacak özel CSS seçicisi</td></tr>
+              <tr><td><code>data-ignore</code></td><td><code>nav, script, ...</code></td><td>Hariç tutulacak CSS seçicisi</td></tr>
+              <tr><td><code>data-manual</code></td><td><code>false</code></td><td><code>true</code> ise <code>EchoDOM.init()</code> çağrılana kadar bekler</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="html-nitelikleri" class="docs-card">
+        <h2>4. Sıfır JS HTML Nitelikleri</h2>
+        <pre class="code-block"><code>&lt;!-- 1. Öğeyi veya kapsayıcıyı okumadan hariç tut --&gt;
+&lt;p data-echodom-ignore&gt;Bu metin okunmaz.&lt;/p&gt;
+
+&lt;!-- 2. Belirli bir alanı okutan özel buton --&gt;
+&lt;button data-echodom-read="#makale"&gt;Makaleyi Dinle&lt;/button&gt;
+
+&lt;!-- 3. Kendi tasarımınıza uygun aç/kapat butonu --&gt;
+&lt;button data-echodom-toggle&gt;🔊 Sesli Mod&lt;/button&gt;
+
+&lt;!-- 4. Satır içi farklı dildeki paragraf --&gt;
+&lt;p lang="en"&gt;This paragraph is spoken with an English voice.&lt;/p&gt;</code></pre>
+      </section>
+
+      <section id="modlar" class="docs-card">
+        <h2>5. Mod Kontrolü (<code>setModes</code> / <code>getModes</code>)</h2>
+        <p>Kullanılabilir mod anahtarları: <code>viewport</code>, <code>hover</code>, <code>focus</code>, <code>forms</code>, <code>keyboard</code>, <code>observe</code>, <code>pronunciation</code>, <code>widget</code>, <code>highlight</code>, <code>scroll</code>.</p>
+        <pre class="code-block"><code>// Sadece seçilen modları aç, diğerlerini kapat
+EchoDOM.setModes(['viewport', 'forms']);
+
+// Sadece hover ve klavyeyi kapat, geri kalanlar açık kalsın
+EchoDOM.setModes({ hover: false, keyboard: false });
+
+// Hepsini kapat (sadece manuel EchoDOM.speak() için)
+EchoDOM.setModes('none');
+
+// Hepsini aç
+EchoDOM.setModes('all');
+
+// Mevcut mod durumunu gör
+console.log(EchoDOM.getModes());</code></pre>
+      </section>
+
+      <section id="api-referansi" class="docs-card">
+        <h2>6. <code>window.EchoDOM</code> API Referansı</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Metod</th><th>Açıklama</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>init(config?)</code></td><td>Kütüphaneyi manuel başlatır</td></tr>
+              <tr><td><code>scan(root?)</code></td><td>DOM'u yeniden tarar ve kuyruğu günceller</td></tr>
+              <tr><td><code>configure(config)</code></td><td>Çalışma anında ayarları günceller</td></tr>
+              <tr><td><code>setPosition(pos, ox, oy)</code></td><td>Yüzen çubuğun köşe ve boşluk ayarını değiştirir</td></tr>
+              <tr><td><code>activate(announce?)</code> / <code>deactivate()</code></td><td>Aktif / pasif modlar arasında geçiş yapar</td></tr>
+              <tr><td><code>playVisible()</code></td><td>Yalnızca ekranda görünen öğeleri en baştan okur</td></tr>
+              <tr><td><code>play(index?)</code> / <code>pause()</code> / <code>resume()</code> / <code>stop()</code></td><td>Sıralı oynatma kontrolleri</td></tr>
+              <tr><td><code>next()</code> / <code>prev()</code></td><td>Sonraki / önceki öğeye atlar</td></tr>
+              <tr><td><code>nextHeading()</code> / <code>prevHeading()</code></td><td>Sonraki / önceki başlığa (<code>h1–h6</code>) atlar</td></tr>
+              <tr><td><code>speak(textOrEl, opts?)</code></td><td>Özel metni veya DOM elemanını tek seferlik okur</td></tr>
+              <tr><td><code>setRate(rate, announce?)</code> / <code>setPitch(pitch)</code></td><td>Hız (<code>0.5–2.0</code>) ve ton ayarı</td></tr>
+              <tr><td><code>setVoice(nameOrLang)</code> / <code>nextVoice()</code> / <code>getVoices()</code></td><td>Ses motoru seçimi ve listeleme</td></tr>
+              <tr><td><code>setPronunciations(map)</code></td><td>Özel telaffuz sözlüğü ekler</td></tr>
+              <tr><td><code>getState()</code></td><td>Anlık durum nesnesini döndürür</td></tr>
+              <tr><td><code>destroy()</code></td><td>Widget, stil ve dinleyicileri DOM'dan temizler</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="form-tablo" class="docs-card">
+        <h2>7. Formlar, Tablolar &amp; 10 Dil Desteği</h2>
+        <ul>
+          <li><strong>10 Desteklenen Dil:</strong> <code>tr</code>, <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, <code>it</code>, <code>pt</code>, <code>ru</code>, <code>ar</code>, <code>nl</code>.</li>
+          <li><strong>Form Rehberliği:</strong> Aktif modda ilk <code>Tab</code> etiketi okur, sonraki <code>Tab</code> kutuya odaklanıp yazma/seçme yönergesini okur.</li>
+          <li><strong>Tablo Bağlamı:</strong> <code>&lt;td&gt;</code> hücreleri aynı sütundaki <code>&lt;th&gt;</code> başlığıyla birlikte okunur.</li>
+          <li><strong>URL &amp; E-posta Koruması:</strong> Linklerdeki <code>?id=5&amp;lang=tr</code> parametreleri sembol çeviriciden korunur.</li>
+        </ul>
+      </section>
+
+      <section id="olaylar" class="docs-card">
+        <h2>8. Olaylar (Events) &amp; Editör Tamamlama</h2>
+        <p>Dinlenebilen olaylar: <code>unlocked</code>, <code>activated</code>, <code>deactivated</code>, <code>start</code>, <code>pause</code>, <code>resume</code>, <code>stop</code>, <code>end</code>, <code>viewportDone</code>, <code>change</code>, <code>scanned</code>, <code>voiceChanged</code>, <code>langChanged</code>, <code>error</code>.</p>
+        <pre class="code-block"><code>EchoDOM.on('change', (data) =&gt; {
+  console.log(data.index, data.type, data.text);
+});
+
+EchoDOM.on('error', (err) =&gt; {
+  console.warn(err.error, err.message);
+});</code></pre>
+        <p style="margin-top:12px">TypeScript ve VS Code tamamlaması için <code>echodom.d.ts</code> ve <code>vscode.html-data.json</code> paketle birlikte gelir.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <strong>EchoDOM.js</strong> · MIT ·
+      <a href="./index.html">Ana Sayfa</a> ·
+      <a href="./demo.html" data-i18n="footerDemo">Canlı Demo</a> ·
+      <a href="https://github.com/tekneenes/echoDOM" target="_blank" rel="noopener" data-i18n="footerGithub">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    window.PAGE_I18N = {
+      tr: {
+        docContents: 'İçindekiler',
+        docTitle: 'EchoDOM.js Dokümantasyonu',
+        docIntro: 'Tek satırla entegre edilen, ekran odaklı ve 10 dil destekli erişilebilirlik kütüphanesinin eksiksiz teknik rehberi.',
+        dInstall: '1. Kurulum', dActivation: '2. Aktivasyon Kapısı', dScript: '3. Script Ayarları',
+        dHtml: '4. HTML Nitelikleri', dModes: '5. Mod Kontrolü', dApi: '6. JavaScript API',
+        dForms: '7. Form, Tablo & 10 Dil', dEvents: '8. Olaylar & IntelliSense',
+      },
+      en: {
+        docContents: 'Contents',
+        docTitle: 'EchoDOM.js Documentation',
+        docIntro: 'Complete technical reference for the single-line, viewport-first, 10-language web accessibility library.',
+        dInstall: '1. Installation', dActivation: '2. Activation Gate', dScript: '3. Script Attributes',
+        dHtml: '4. HTML Attributes', dModes: '5. Mode Control', dApi: '6. JavaScript API',
+        dForms: '7. Forms, Tables & 10 Langs', dEvents: '8. Events & IntelliSense',
+      },
+      de: {
+        docContents: 'Inhalt',
+        docTitle: 'EchoDOM.js Dokumentation',
+        docIntro: 'Vollständige technische Referenz für die einzeilige Barrierefreiheits-Bibliothek in 10 Sprachen.',
+        dInstall: '1. Installation', dActivation: '2. Aktivierung', dScript: '3. Script-Attribute',
+        dHtml: '4. HTML-Attribute', dModes: '5. Moduskontrolle', dApi: '6. JavaScript-API',
+        dForms: '7. Formulare & Tabellen', dEvents: '8. Events & IntelliSense',
+      },
+    };
+  </script>
+</body>
+</html>

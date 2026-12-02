@@ -1,0 +1,117 @@
+(function () {
+  'use strict';
+
+  const SITE_I18N = {
+    tr: {
+      navFeatures: 'Özellikler',
+      navShowcase: 'Canlı Vitrin',
+      navDemo: 'Canlı Demo',
+      navDocs: 'Dokümantasyon',
+      navListen: 'Siteyi Dinle',
+      footerDemo: 'Canlı Demo',
+      footerDocs: 'Dokümantasyon',
+      footerGithub: 'GitHub',
+      copy: 'Kopyala',
+      copied: 'Kopyalandı ✓',
+    },
+    en: {
+      navFeatures: 'Features',
+      navShowcase: 'Live Showcase',
+      navDemo: 'Live Demo',
+      navDocs: 'Documentation',
+      navListen: 'Listen to Page',
+      footerDemo: 'Live Demo',
+      footerDocs: 'Documentation',
+      footerGithub: 'GitHub',
+      copy: 'Copy',
+      copied: 'Copied ✓',
+    },
+    de: {
+      navFeatures: 'Funktionen',
+      navShowcase: 'Live-Vorschau',
+      navDemo: 'Live-Demo',
+      navDocs: 'Dokumentation',
+      navListen: 'Seite anhören',
+      footerDemo: 'Live-Demo',
+      footerDocs: 'Dokumentation',
+      footerGithub: 'GitHub',
+      copy: 'Kopieren',
+      copied: 'Kopiert ✓',
+    },
+  };
+
+  function applySiteLanguage(lang) {
+    const code = SITE_I18N[lang] ? lang : 'tr';
+    const htmlLangMap = { tr: 'tr', en: 'en', de: 'de' };
+    document.documentElement.lang = htmlLangMap[code] || 'tr';
+
+    try {
+      localStorage.setItem('echodom_site_lang', code);
+    } catch (_) {}
+
+    const dict = SITE_I18N[code];
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key]) {
+        el.textContent = dict[key];
+      } else if (window.PAGE_I18N && window.PAGE_I18N[code] && window.PAGE_I18N[code][key]) {
+        el.textContent = window.PAGE_I18N[code][key];
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-html');
+      if (window.PAGE_I18N && window.PAGE_I18N[code] && window.PAGE_I18N[code][key]) {
+        el.innerHTML = window.PAGE_I18N[code][key];
+      }
+    });
+
+    const select = document.getElementById('site-lang-select');
+    if (select && select.value !== code) {
+      select.value = code;
+    }
+  }
+
+  window.copySnippet = function (btn, targetId) {
+    const el = document.getElementById(targetId || 'install-code');
+    if (!el || !navigator.clipboard) return;
+    const lang = document.documentElement.lang || 'tr';
+    const dict = SITE_I18N[lang] || SITE_I18N.tr;
+    navigator.clipboard.writeText(el.textContent.trim()).then(() => {
+      btn.textContent = dict.copied;
+      setTimeout(() => { btn.textContent = dict.copy; }, 1800);
+    });
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    // Mobil menü aç/kapat
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const drawer = document.getElementById('mobile-drawer');
+    if (menuBtn && drawer) {
+      menuBtn.addEventListener('click', () => {
+        const isOpen = drawer.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+      drawer.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => {
+          drawer.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Dil seçici
+    const langSelect = document.getElementById('site-lang-select');
+    let savedLang = 'tr';
+    try {
+      savedLang = localStorage.getItem('echodom_site_lang') || 'tr';
+    } catch (_) {}
+
+    if (langSelect) {
+      langSelect.addEventListener('change', (e) => {
+        applySiteLanguage(e.target.value);
+      });
+    }
+    applySiteLanguage(savedLang);
+  });
+})();

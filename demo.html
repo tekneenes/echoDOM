@@ -3,172 +3,142 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EchoDOM.js — Canlı Demo</title>
+  <title>EchoDOM.js — Canlı Etkileşimli Demo</title>
+  <meta name="description" content="EchoDOM.js canlı test ortamı: ekran odaklı okuma, erişilebilir formlar, tablo sütun bağlamı, mod sınırlama ve 10 dilde telaffuz." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='20' cy='32' r='7' fill='%23fff'/%3E%3Cpath d='M32 21a15 15 0 0 1 0 22' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M41 13a26 26 0 0 1 0 38' fill='none' stroke='%2393c5fd' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="./site.css" />
+  <script src="./site.js" defer></script>
+  <script src="./echodom.js" defer></script>
   <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #1d4ed8;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b1120;
-        --card: #111827;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
-        --border: #1e293b;
-        --accent: #60a5fa;
-      }
-    }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
-    }
-    main {
-      max-width: 760px;
-      margin: 40px auto;
-      padding: 0 20px 100px;
-    }
-    article, section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-    h1 { font-size: 2rem; margin-top: 0; }
-    h2 { font-size: 1.35rem; }
-    blockquote {
-      margin: 16px 0;
-      padding: 12px 18px;
-      border-left: 4px solid var(--accent);
-      background: rgba(59, 130, 246, 0.08);
-      border-radius: 0 8px 8px 0;
-    }
-    .muted-note {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px dashed var(--border);
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    .api-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    button.demo-btn {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .form-grid {
-      display: grid;
-      gap: 14px;
-      max-width: 460px;
-    }
-    .form-row {
+    .demo-stack {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 24px;
+      padding: 36px 0 64px;
     }
-    .form-row input, .form-row select {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
+    .muted-note {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+    blockquote.demo-quote {
+      margin: 16px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 12px 12px 0;
     }
     #event-log {
-      font-family: ui-monospace, monospace;
+      font-family: var(--font-mono);
       font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 12px;
-      min-height: 24px;
+      color: var(--accent);
+      background: var(--surface-2);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-top: 14px;
+      word-break: break-word;
     }
   </style>
-  <!-- Tek satır entegrasyon -->
-  <script src="./echodom.js" defer></script>
 </head>
 <body>
-  <main>
-    <article id="ana-makale">
-      <h1>EchoDOM.js ile Konuşan Web Sayfası</h1>
-      <p>
-        Bu sayfa, tek bir JavaScript dosyası eklenerek otomatik olarak sesli okunabilir hale getirilmiştir.
-        Sağ alttaki <strong>Sayfayı Dinle</strong> düğmesine basarak tüm içeriği sırayla dinleyebilirsiniz.
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="./index.html" class="logo-wrap" aria-label="EchoDOM">
+        <svg class="logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#2563eb" />
+          <circle class="logo-core" cx="20" cy="32" r="7" fill="#ffffff" />
+          <path class="logo-wave-1" d="M32 21a15 15 0 0 1 0 22" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+          <path class="logo-wave-2" d="M41 13a26 26 0 0 1 0 38" fill="none" stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+        <span>EchoDOM<span style="color:var(--accent)">.js</span></span>
+      </a>
+
+      <nav class="top-links" aria-label="Main Navigation">
+        <a href="./index.html#features" data-i18n="navFeatures">Özellikler</a>
+        <a href="./index.html#showcase" data-i18n="navShowcase">Canlı Vitrin</a>
+        <a href="./demo.html" class="active" data-i18n="navDemo">Canlı Demo</a>
+        <a href="./docs.html" data-i18n="navDocs">Dokümantasyon</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="site-lang-select" class="lang-select" aria-label="Language">
+          <option value="tr">TR</option>
+          <option value="en">EN</option>
+          <option value="de">DE</option>
+        </select>
+        <button type="button" class="btn primary sm" data-echodom-toggle>
+          <span aria-hidden="true">🔊</span>
+          <span class="nav-listen-text" data-i18n="navListen">Siteyi Dinle</span>
+        </button>
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menü" aria-expanded="false">☰</button>
+      </div>
+    </div>
+    <div id="mobile-drawer" class="mobile-drawer" data-echodom-ignore>
+      <a href="./index.html#features" data-i18n="navFeatures">Özellikler</a>
+      <a href="./index.html#showcase" data-i18n="navShowcase">Canlı Vitrin</a>
+      <a href="./demo.html" data-i18n="navDemo">Canlı Demo</a>
+      <a href="./docs.html" data-i18n="navDocs">Dokümantasyon</a>
+    </div>
+  </header>
+
+  <main class="container demo-stack">
+    <article id="ana-makale" class="card">
+      <div class="badge" data-i18n="demoBadge">Canlı Test Laboratuvarı</div>
+      <h1 style="margin-top:0" data-i18n="demoTitle">EchoDOM.js Etkileşimli Demo</h1>
+      <p data-i18n="demoIntro">
+        Bu sayfa ana site ile aynı tasarım sistemini paylaşır. Sağ alttaki Dinle butonuna veya Alt + R kısayoluna basarak tüm özellikleri canlı deneyebilirsiniz.
       </p>
 
-      <h2>Erişilebilirlik Neden Önemlidir?</h2>
-      <p>
-        Görme engelli, okuma güçlüğü çeken veya yaşlı kullanıcılar için sesli okuma desteği web sitelerini herkes için erişilebilir kılar.
-        Hiçbir harici ses kaydına veya ücretli sunucuya ihtiyaç duymadan ziyaretçinin kendi cihazındaki ses motorunu kullanır.
+      <p class="muted-note" data-echodom-ignore data-i18n="demoIgnored">
+        Bu paragraf data-echodom-ignore niteliğine sahip olduğu için EchoDOM tarafından otomatik olarak atlanır.
       </p>
 
-      <p class="muted-note" data-echodom-ignore>
-        Bu paragraf <code>data-echodom-ignore</code> niteliğine sahip olduğu için EchoDOM tarafından otomatik olarak atlanır.
-      </p>
-
-      <blockquote>
+      <blockquote class="demo-quote" data-i18n="demoQuote">
         İyi tasarlanmış bir web sitesi, sadece görülebilen değil, aynı zamanda dinlenebilen bir deneyim sunar.
       </blockquote>
-
-      <p>
-        Daha fazla bilgi için <a href="#api-test">özel API test bölümüne</a> göz atabilirsiniz.
-      </p>
     </article>
 
-    <section id="api-test">
-      <h2>EchoDOM API Testi</h2>
-      <p>Aşağıdaki düğmeler doğrudan <code>window.EchoDOM</code> metodlarını çağırır:</p>
-      <div class="api-buttons" data-echodom-ignore>
-        <button type="button" class="demo-btn" onclick="EchoDOM.speak('Merhaba! Bu EchoDOM üzerinden özel bir metin okuma çağrısıdır.')">
+    <section id="api-test" class="card">
+      <h2 style="margin-top:0" data-i18n="apiTitle">EchoDOM API &amp; Mod Testi</h2>
+      <p data-i18n="apiDesc">Aşağıdaki düğmeler doğrudan window.EchoDOM metodlarını ve sıfır JS özniteliklerini test eder:</p>
+      <div class="pill-group" data-echodom-ignore>
+        <button type="button" class="btn primary sm" onclick="EchoDOM.speak('Merhaba! Bu EchoDOM üzerinden özel bir metin okuma çağrısıdır.')" data-i18n="btnSpeak">
           Özel Metin Oku
         </button>
-        <button type="button" class="demo-btn" onclick="EchoDOM.play(0)">
+        <button type="button" class="btn sm" onclick="EchoDOM.play(0)" data-i18n="btnPlay">
           Baştan Başlat
         </button>
-        <button type="button" class="demo-btn" onclick="EchoDOM.setRate(1.3)">
+        <button type="button" class="btn sm" onclick="EchoDOM.setRate(1.3)" data-i18n="btnRate">
           Hızı 1.3x Yap
         </button>
-        <button type="button" class="demo-btn" data-echodom-toggle>
-          Özel Tasarım Aç/Kapat Butonu
+        <button type="button" class="btn sm" data-echodom-toggle data-i18n="btnToggle">
+          Özel Aç/Kapat Butonu
         </button>
-        <button type="button" class="demo-btn" data-echodom-read="#ana-makale">
-          Sadece Makaleyi Dinle (Sıfır JS)
+        <button type="button" class="btn sm" data-echodom-read="#ana-makale" data-i18n="btnReadArticle">
+          Sadece Makaleyi Dinle
         </button>
-        <button type="button" class="demo-btn" onclick="EchoDOM.nextVoice()">
+        <button type="button" class="btn sm" onclick="EchoDOM.nextVoice()" data-i18n="btnVoice">
           Ses Değiştir (V)
         </button>
-        <button type="button" class="demo-btn" onclick="EchoDOM.setModes(['viewport', 'forms']); document.getElementById('event-log').textContent = 'Modlar sınırlandı: sadece viewport + forms aktif';">
-          Sadece Ekran &amp; Form Modu
+        <button type="button" class="btn sm" onclick="EchoDOM.setModes(['viewport', 'forms']); logMsg('Sadece viewport + forms aktif')" data-i18n="btnLimitModes">
+          Modları Sınırla
         </button>
-        <button type="button" class="demo-btn" onclick="EchoDOM.setModes('all'); document.getElementById('event-log').textContent = 'Tüm modlar tekrar aktif edildi';">
+        <button type="button" class="btn sm" onclick="EchoDOM.setModes('all'); logMsg('Tüm modlar aktif')" data-i18n="btnAllModes">
           Tüm Modları Aç
         </button>
-        <button type="button" class="demo-btn" onclick="addAndScan()">
-          Dinamik Paragraf Ekle &amp; Tara
+        <button type="button" class="btn sm" onclick="addAndScan()" data-i18n="btnDynamic">
+          Dinamik Paragraf Ekle
         </button>
       </div>
       <div id="dynamic-area"></div>
       <div id="event-log" data-echodom-ignore>Olay günlüğü bekleniyor...</div>
     </section>
 
-    <section>
-      <h2>Akıllı Telaffuz, URL Koruması &amp; Çoklu Dil Testi</h2>
+    <section class="card">
+      <h2 style="margin-top:0" data-i18n="pronTitle">Akıllı Telaffuz, URL Koruması &amp; Çoklu Dil</h2>
       <p>
         Matematik ve semboller: 10 &lt; 20, x = 5, 25°C sıcaklık, %50 indirim, 1.500 TL ve €100.
         İletişim için destek@ornek.com veya https://www.ornek.com/iletisim?id=5&amp;lang=tr adresini ziyaret edin.
@@ -178,21 +148,25 @@
       </p>
     </section>
 
-    <section id="table-test">
-      <h2>Tablo Sütun Bağlamı Testi</h2>
-      <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;">
-        <thead>
-          <tr><th>Ürün</th><th>Fiyat</th><th>Durum</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Kulaklık</td><td>1.250 TL</td><td>Stokta</td></tr>
-        </tbody>
-      </table>
+    <section id="table-test" class="card">
+      <h2 style="margin-top:0" data-i18n="tableTitle">Tablo Sütun Bağlamı Testi</h2>
+      <p data-i18n="tableDesc">Her hücre okunurken sütun başlığıyla birlikte seslendirilir (ör. "Fiyat: 1.250 Türk lirası").</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Ürün</th><th>Fiyat</th><th>Durum</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Kablosuz Kulaklık</td><td>1.250 TL</td><td>Stokta</td></tr>
+            <tr><td>Mekanik Klavye</td><td>2.400 TL</td><td>Sınırlı</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <section id="form-test">
-      <h2>Erişilebilir Form Testi (Tab ile Adım Adım)</h2>
-      <p>EchoDOM aktifken (<code>Alt + R</code> veya 2 kez <code>Tab</code>) form üzerinde <code>Tab</code> ile ilerleyin: ilk <code>Tab</code> etiketi okur, bir sonraki <code>Tab</code> kutunun içine girip yazabileceğinizi söyler.</p>
+    <section id="form-test" class="card">
+      <h2 style="margin-top:0" data-i18n="formTitle">Erişilebilir Form Testi (Tab ile Adım Adım)</h2>
+      <p data-i18n="formDesc">EchoDOM aktifken (Alt + R veya 2 kez Tab) formda Tab ile ilerleyin: ilk Tab etiketi okur, sonraki Tab kutunun içine girip yazabileceğinizi söyler.</p>
       <form class="form-grid" onsubmit="event.preventDefault(); EchoDOM.speak('Form başarıyla gönderildi.');">
         <div class="form-row">
           <label for="demo-email">E-posta Adresi</label>
@@ -210,61 +184,128 @@
             <option value="izm">İzmir</option>
           </select>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;">
-          <input type="checkbox" /> Kampanya bildirimlerini kabul ediyorum
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+          <input type="checkbox" style="width:20px;height:20px;" /> Kampanya bildirimlerini kabul ediyorum
         </label>
         <div>
-          <button type="submit" class="demo-btn">Kaydı Tamamla</button>
+          <button type="submit" class="btn primary">Kaydı Tamamla</button>
         </div>
       </form>
     </section>
 
-    <section>
-      <h2>Aktif Etme &amp; Çakışmasız Kısayollar</h2>
-      <ul>
-        <li><strong>Başlatma (Pasif Kapı):</strong> Normal kullanıcıyı korumak için pasif başlar. <code>Alt + R</code>, ardışık <code>2x Tab</code> veya köşedeki <strong>Dinle</strong> butonuyla aktifleşir.</li>
-        <li><strong><code>R</code> Tuşu (aktifken):</strong> Yalnızca o an ekranda görünen öğeleri en baştan okur. Tekrar <code>R</code> tuşuna basarsanız mevcut ekranı yeniden en üstten okur.</li>
-        <li><strong>Sayfayı Kaydırma (Scroll):</strong> Aşağı kaydırdıkça ekrana yeni giren ve daha önce okunmamış öğeleri otomatik olarak okur; daha önce okuduklarını atlar.</li>
-        <li><strong><code>H</code> / <code>Shift + H</code>:</strong> Sadece başlıklar arasında ileri/geri atlar.</li>
-        <li><strong><code>+</code> / <code>-</code>:</strong> Okuma hızını artırır/azaltır ve yeni hızı sesli bildirir.</li>
-        <li><strong><code>V</code> Tuşu:</strong> Mevcut dildeki sesler arasında geçiş yapar.</li>
-        <li><strong>Üzerine Gelme (Hover) &amp; <code>Tab</code>:</strong> Sıralı okuma yokken imlecin durduğu veya odaklanılan öğeyi/form kutusunu anında okur.</li>
-        <li><strong>Diğer Kısayollar:</strong> <code>P</code> (Duraklat / Devam Et), <code>N</code> (Sonraki), <code>B</code> (Önceki), <code>Esc</code> (Kapat ve Pasife Dön).</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Kaydırma Test Alanı (Scroll Test)</h2>
+    <section class="card">
+      <h2 style="margin-top:0" data-i18n="scrollTitle">Kaydırma Test Alanı (Scroll Test)</h2>
       <p>Bu bölüm ekranın alt kısmında yer alır. Sayfayı aşağı kaydırdığınızda yukarıda zaten okunmuş olan paragraflar tekrar okunmaz; yalnızca yeni görünen bu paragraflar sırayla seslendirilir.</p>
       <p>İkinci test paragrafı: Ekranda görünen yeni içerik algılandığında EchoDOM kaldığı yerden akıcı bir şekilde devam eder.</p>
-      <p>Üçüncü test paragrafı: Eğer aynı ekranı tekrar en üstten dinlemek isterseniz yeniden <code>R</code> tuşuna basmanız yeterlidir.</p>
+      <p>Üçüncü test paragrafı: Eğer aynı ekranı tekrar en üstten dinlemek isterseniz yeniden <code>R</code> tuşuna veya widget'taki Baştan Oku düğmesine basmanız yeterlidir.</p>
     </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="container">
+      <strong>EchoDOM.js</strong> · MIT ·
+      <a href="./index.html">Ana Sayfa</a> ·
+      <a href="./docs.html" data-i18n="footerDocs">Dokümantasyon</a> ·
+      <a href="https://github.com/tekneenes/echoDOM" target="_blank" rel="noopener" data-i18n="footerGithub">GitHub</a>
+    </div>
+  </footer>
+
   <script>
+    window.PAGE_I18N = {
+      tr: {
+        demoBadge: 'Canlı Test Laboratuvarı',
+        demoTitle: 'EchoDOM.js Etkileşimli Demo',
+        demoIntro: 'Bu sayfa ana site ile aynı tasarım sistemini paylaşır. Sağ alttaki Dinle butonuna veya Alt + R kısayoluna basarak tüm özellikleri canlı deneyebilirsiniz.',
+        demoIgnored: 'Bu paragraf data-echodom-ignore niteliğine sahip olduğu için EchoDOM tarafından otomatik olarak atlanır.',
+        demoQuote: 'İyi tasarlanmış bir web sitesi, sadece görülebilen değil, aynı zamanda dinlenebilen bir deneyim sunar.',
+        apiTitle: 'EchoDOM API & Mod Testi',
+        apiDesc: 'Aşağıdaki düğmeler doğrudan window.EchoDOM metodlarını ve sıfır JS özniteliklerini test eder:',
+        btnSpeak: 'Özel Metin Oku',
+        btnPlay: 'Baştan Başlat',
+        btnRate: 'Hızı 1.3x Yap',
+        btnToggle: 'Özel Aç/Kapat Butonu',
+        btnReadArticle: 'Sadece Makaleyi Dinle',
+        btnVoice: 'Ses Değiştir (V)',
+        btnLimitModes: 'Modları Sınırla',
+        btnAllModes: 'Tüm Modları Aç',
+        btnDynamic: 'Dinamik Paragraf Ekle',
+        pronTitle: 'Akıllı Telaffuz, URL Koruması & Çoklu Dil',
+        tableTitle: 'Tablo Sütun Bağlamı Testi',
+        tableDesc: 'Her hücre okunurken sütun başlığıyla birlikte seslendirilir (ör. "Fiyat: 1.250 Türk lirası").',
+        formTitle: 'Erişilebilir Form Testi (Tab ile Adım Adım)',
+        formDesc: 'EchoDOM aktifken (Alt + R veya 2 kez Tab) formda Tab ile ilerleyin: ilk Tab etiketi okur, sonraki Tab kutunun içine girip yazabileceğinizi söyler.',
+        scrollTitle: 'Kaydırma Test Alanı (Scroll Test)',
+      },
+      en: {
+        demoBadge: 'Interactive Lab',
+        demoTitle: 'EchoDOM.js Interactive Demo',
+        demoIntro: 'This demo shares the exact design system of the main site. Press the Listen button or Alt + R to try all features live.',
+        demoIgnored: 'This paragraph has data-echodom-ignore so EchoDOM skips it automatically.',
+        demoQuote: 'A well-designed website delivers an experience that can not only be seen, but also heard.',
+        apiTitle: 'EchoDOM API & Mode Testing',
+        apiDesc: 'The buttons below directly test window.EchoDOM methods and zero-JS HTML attributes:',
+        btnSpeak: 'Speak Custom Text',
+        btnPlay: 'Play From Top',
+        btnRate: 'Set Speed 1.3x',
+        btnToggle: 'Custom Toggle Button',
+        btnReadArticle: 'Read Article Only',
+        btnVoice: 'Next Voice (V)',
+        btnLimitModes: 'Limit Modes',
+        btnAllModes: 'Enable All Modes',
+        btnDynamic: 'Add Dynamic Paragraph',
+        pronTitle: 'Smart Pronunciation, URL Guard & Multi-Language',
+        tableTitle: 'Table Column Context Test',
+        tableDesc: 'Each table cell is spoken together with its column header.',
+        formTitle: 'Accessible Form Test (Step-by-step Tab)',
+        formDesc: 'When active (Alt + R or 2x Tab), press Tab through the form: first Tab reads the label, next Tab enters the input and announces typing guidance.',
+        scrollTitle: 'Scroll Test Area',
+      },
+      de: {
+        demoBadge: 'Interaktives Labor',
+        demoTitle: 'EchoDOM.js Interaktive Demo',
+        demoIntro: 'Diese Demo teilt das Design der Hauptseite. Drücken Sie auf Anhören oder Alt + R, um alle Funktionen live zu testen.',
+        demoIgnored: 'Dieser Absatz hat data-echodom-ignore und wird automatisch übersprungen.',
+        demoQuote: 'Eine gut gestaltete Website bietet ein Erlebnis, das man nicht nur sehen, sondern auch hören kann.',
+        apiTitle: 'EchoDOM API & Modustest',
+        apiDesc: 'Die folgenden Schaltflächen testen window.EchoDOM-Methoden und HTML-Attribute direkt:',
+        btnSpeak: 'Eigenen Text vorlesen',
+        btnPlay: 'Von vorn starten',
+        btnRate: 'Tempo 1.3x',
+        btnToggle: 'Eigener Umschalter',
+        btnReadArticle: 'Nur Artikel vorlesen',
+        btnVoice: 'Stimme wechseln (V)',
+        btnLimitModes: 'Modi einschränken',
+        btnAllModes: 'Alle Modi aktivieren',
+        btnDynamic: 'Dynamischen Absatz hinzufügen',
+        pronTitle: 'Aussprache, URL-Schutz & Mehrsprachigkeit',
+        tableTitle: 'Tabellenspalten-Test',
+        tableDesc: 'Jede Tabellenzelle wird zusammen mit ihrer Spaltenüberschrift vorgelesen.',
+        formTitle: 'Barrierefreier Formulartest (Tab)',
+        formDesc: 'Navigieren Sie im aktiven Modus mit Tab durch das Formular: erst das Label, dann das Eingabefeld.',
+        scrollTitle: 'Scroll-Testbereich',
+      },
+    };
+
+    function logMsg(msg) {
+      document.getElementById('event-log').textContent = msg;
+    }
+
     function addAndScan() {
       const area = document.getElementById('dynamic-area');
       const p = document.createElement('p');
       p.textContent = 'Bu paragraf sonradan eklendi ve EchoDOM.scan() ile kuyruğa dahil edildi.';
       area.appendChild(p);
       const items = window.EchoDOM.scan();
-      document.getElementById('event-log').textContent =
-        'Yeni öğe eklendi. Toplam taranan öğe: ' + items.length;
+      logMsg('Yeni öğe eklendi. Toplam taranan öğe: ' + items.length);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      const log = document.getElementById('event-log');
       if (!window.EchoDOM) return;
-
       window.EchoDOM.on('change', (data) => {
-        log.textContent = `Okunan (${data.index + 1}/${data.total}) [${data.type}]: ${data.text.slice(0, 60)}...`;
+        logMsg(`Okunan (${data.index + 1}/${data.total}) [${data.type}]: ${data.text.slice(0, 60)}...`);
       });
-      window.EchoDOM.on('end', () => {
-        log.textContent = 'Okuma tamamlandı.';
-      });
-      window.EchoDOM.on('error', (err) => {
-        log.textContent = 'Hata: ' + (err.message || err.error);
-      });
+      window.EchoDOM.on('end', () => logMsg('Okuma tamamlandı.'));
+      window.EchoDOM.on('error', (err) => logMsg('Hata: ' + (err.message || err.error)));
     });
   </script>
 </body>
