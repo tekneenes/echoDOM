@@ -1,0 +1,42 @@
+{
+  "name": "echodom",
+  "version": "1.6.0",
+  "description": "Zero-dependency web accessibility & viewport-aware text-to-speech library using native Web Speech API.",
+  "main": "echodom.js",
+  "module": "echodom.esm.js",
+  "unpkg": "echodom.min.js",
+  "jsdelivr": "echodom.min.js",
+  "types": "echodom.d.ts",
+  "exports": {
+    ".": {
+      "types": "./echodom.d.ts",
+      "import": "./echodom.esm.js",
+      "require": "./echodom.js",
+      "default": "./echodom.js"
+    }
+  },
+  "files": [
+    "echodom.js",
+    "echodom.esm.js",
+    "echodom.min.js",
+    "echodom.d.ts",
+    "vscode.html-data.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npx -y esbuild echodom.js --minify --charset=utf8 --outfile=echodom.min.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "text-to-speech",
+    "tts",
+    "speech-synthesis",
+    "screen-reader",
+    "read-aloud",
+    "echodom"
+  ],
+  "license": "MIT"
+}

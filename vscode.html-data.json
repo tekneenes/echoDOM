@@ -1,0 +1,17 @@
+{
+  "version": 1.1,
+  "globalAttributes": [
+    {
+      "name": "data-echodom-ignore",
+      "description": "EchoDOM: Bu öğeyi ve alt öğelerini sesli okumadan hariç tutar / Excludes this element and its children from EchoDOM speech."
+    },
+    {
+      "name": "data-echodom-read",
+      "description": "EchoDOM: Tıklandığında belirtilen CSS seçicisini (veya 'this' ile kendisini) sesli okur / Reads target CSS selector (or 'this') on click."
+    },
+    {
+      "name": "data-echodom-toggle",
+      "description": "EchoDOM: Tıklandığında sesli okuma modunu açar veya kapatır (özel tasarım butonlar için) / Toggles EchoDOM active reading mode."
+    }
+  ]
+}
