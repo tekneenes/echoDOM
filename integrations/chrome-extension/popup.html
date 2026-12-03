@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoDOM Settings</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="" width="24" height="24" />
+        <div>
+          <h1>EchoDOM</h1>
+          <span class="version">v1.8.0</span>
+        </div>
+      </div>
+      <span id="status-badge" class="badge">Checking...</span>
+    </header>
+
+    <section id="native-notice" class="notice hidden">
+      This website already includes EchoDOM natively. Extension controls are paused to avoid conflicts.
+    </section>
+
+    <section class="controls">
+      <label class="toggle-row">
+        <span>Enable EchoDOM globally</span>
+        <input id="global-enabled" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>Enable on <strong id="site-host">this site</strong></span>
+        <input id="site-enabled" type="checkbox" checked />
+      </label>
+
+      <div class="field">
+        <label for="lang-select">Language</label>
+        <select id="lang-select">
+          <option value="auto">Auto (Page / Browser)</option>
+          <option value="en">English (en)</option>
+          <option value="tr">Türkçe (tr)</option>
+          <option value="de">Deutsch (de)</option>
+          <option value="fr">Français (fr)</option>
+          <option value="es">Español (es)</option>
+          <option value="ar">العربية (ar)</option>
+          <option value="ru">Русский (ru)</option>
+          <option value="ja">日本語 (ja)</option>
+          <option value="zh">中文 (zh)</option>
+          <option value="pt">Português (pt)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="rate-range">Reading Speed</label>
+          <span id="rate-value">1.0x</span>
+        </div>
+        <input id="rate-range" type="range" min="0.7" max="1.8" step="0.1" value="1.0" />
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="zoom-range">Text Zoom (A+ / A-)</label>
+          <span id="zoom-value">100%</span>
+        </div>
+        <input id="zoom-range" type="range" min="1.0" max="1.5" step="0.1" value="1.0" />
+      </div>
+
+      <div class="field">
+        <label for="pos-select">Widget Position</label>
+        <select id="pos-select">
+          <option value="bottom-right">Bottom Right</option>
+          <option value="bottom-left">Bottom Left</option>
+          <option value="top-right">Top Right</option>
+          <option value="top-left">Top Left</option>
+        </select>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Shortcuts: <code>R</code> Read · <code>N</code> Next · <code>P</code> Pause · <code>H</code> Headings</span>
+      <a href="https://github.com/tekneenes/echoDOM" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
