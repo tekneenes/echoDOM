@@ -28,6 +28,7 @@ export const setVoice = (...args) => api.setVoice(...args);
 export const nextVoice = (...args) => api.nextVoice(...args);
 export const getVoices = (...args) => api.getVoices(...args);
 export const setPronunciations = (...args) => api.setPronunciations(...args);
+export const setCharacterShortcuts = (...args) => api.setCharacterShortcuts(...args);
 export const getState = (...args) => api.getState(...args);
 export const on = (...args) => api.on(...args);
 export const off = (...args) => api.off(...args);

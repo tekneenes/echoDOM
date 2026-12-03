@@ -2,18 +2,16 @@
 /**
  * EchoDOM.js — Zero-Dependency Web Accessibility & Text-to-Speech Library
  *
- * Viewport-first, Blind/Low-Vision Friendly & Safe for Sighted Users:
- * - Starts in Passive Mode (does not disturb regular users).
- * - Activates via Alt+R, 2x Tab, floating Listen button, or [data-echodom-toggle].
- * - Reads only visible viewport items (R); scrolling automatically reads newly visible items.
- * - Full 10-language UI, type announcements, form field guidance, and symbol/abbreviation normalizer
- *   (tr, en, de, fr, es, it, pt, ru, ar, nl).
- * - Protects URLs & emails during symbol normalization.
- * - Accessible Form Navigation: Tab into inputs/selects/checkboxes announces label, state & typing prompt.
- * - Ghost-speech protection on tab close / navigation (pagehide, beforeunload, visibilitychange).
+ * WCAG 2.2 AA & TS EN 301 549 Aligned Auxiliary Speech Engine:
+ * - Starts in Passive Mode (WCAG 1.4.2 Audio Control: zero auto-play or screen-reader clash).
+ * - Activates via Alt+R, floating Listen button, or [data-echodom-toggle].
+ * - User-controllable single-key shortcuts toggle in widget & API (WCAG 2.1.4 Character Key Shortcuts).
+ * - Non-blocking Escape key (WCAG 2.1.2: never traps host modals/dialogs).
+ * - Reads visible viewport items (R) including leaf text <div>s, <nav> links, forms & tables.
+ * - Full 10-language UI, form/table guidance, and symbol/URL normalizer (tr, en, de, fr, es, it, pt, ru, ar, nl).
  *
- * @version 1.5.0
- * @license MIT
+ * @version 1.6.1
+ * @license CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
  */
 (function (global) {
   'use strict';
@@ -43,6 +41,7 @@
     theme: 'auto',
     autoActive: false,
     autoStartOnFirstClick: false,
+    activateOnDoubleTab: false, // Ekran okuyucularla (NVDA/VoiceOver) çift ses çakışmasını önlemek için varsayılan false
     pauseOnTabHide: true,
     viewportReading: true,
     hoverToRead: true,
@@ -54,12 +53,14 @@
     autoScroll: true,
     highlight: true,
     keyboardShortcuts: true,
+    characterShortcuts: true, // WCAG 2.1.4: Tek harfli kısayollar kullanıcı tarafından kapatılabilir
     smartPronunciation: true,
     modes: null, // 'all' | 'none' | false | string[] | { hover?: boolean, ... }
     pronunciations: null,
-    selector: 'h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption, td, th',
+    selector: 'h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption, td, th, dt, dd, summary, [role="alert"], [role="status"]',
     interactiveSelector: 'a, button, [role="button"], input:not([type="hidden"]), textarea, select',
-    ignoreSelector: 'nav, script, style, noscript, svg, pre, code, [aria-hidden="true"], [data-echodom-ignore]',
+    ignoreSelector: 'script, style, noscript, svg, pre, code, [aria-hidden="true"], [data-echodom-ignore]',
+    includeLeafDivs: true, // Doğrudan metin içeren yaprak <div> (fiyat, uyarı vb.) öğelerini de okur
     root: null,
     voiceName: null,
   };
@@ -75,6 +76,7 @@
       formField: 'Alan', typePrompt: 'kutusuna yazabilirsiniz', passwordPrompt: 'şifre kutusuna yazabilirsiniz',
       selectPrompt: 'açılır liste, ok tuşlarıyla seçebilirsiniz', checkboxLabel: 'onay kutusu', radioLabel: 'seçenek kutusu',
       checked: 'işaretli', unchecked: 'işaretli değil', currentValue: 'mevcut değer', charsEntered: 'karakter girildi',
+      shortcutsToggle: 'Tek harf kısayolları Aç/Kapat (WCAG 2.1.4)',
     },
     en: {
       listen: 'Listen', reread: 'Re-read (R)', pause: 'Pause (P)', resume: 'Resume (P)',
@@ -85,6 +87,7 @@
       formField: 'Field', typePrompt: 'text box, you can type now', passwordPrompt: 'password box, you can type now',
       selectPrompt: 'dropdown list, use arrow keys to choose', checkboxLabel: 'checkbox', radioLabel: 'radio button',
       checked: 'checked', unchecked: 'not checked', currentValue: 'current value', charsEntered: 'characters entered',
+      shortcutsToggle: 'Toggle single-key shortcuts (WCAG 2.1.4)',
     },
     de: {
       listen: 'Anhören', reread: 'Neu lesen (R)', pause: 'Pause (P)', resume: 'Weiter (P)',
@@ -95,6 +98,7 @@
       formField: 'Feld', typePrompt: 'Textfeld, jetzt eingeben', passwordPrompt: 'Passwortfeld, jetzt eingeben',
       selectPrompt: 'Auswahlliste, mit Pfeiltasten wählen', checkboxLabel: 'Kontrollkästchen', radioLabel: 'Optionsfeld',
       checked: 'aktiviert', unchecked: 'nicht aktiviert', currentValue: 'aktueller Wert', charsEntered: 'Zeichen eingegeben',
+      shortcutsToggle: 'Einzeltasten-Kurzbefehle ein/aus (WCAG 2.1.4)',
     },
     fr: {
       listen: 'Écouter', reread: 'Relire (R)', pause: 'Pause (P)', resume: 'Reprendre (P)',
@@ -436,6 +440,9 @@
       if (typeof saved.pitch === 'number') state.config.pitch = clamp(saved.pitch, 0.5, 2.0);
       if (typeof saved.voiceName === 'string') state.config.voiceName = saved.voiceName;
       if (typeof saved.enabled === 'boolean') state.activeMode = saved.enabled;
+      if (typeof saved.characterShortcuts === 'boolean') {
+        state.config.characterShortcuts = saved.characterShortcuts;
+      }
     } catch (_) {
       // Ignore storage errors
     }
@@ -450,6 +457,7 @@
           pitch: state.config.pitch,
           voiceName: state.selectedVoice ? state.selectedVoice.name : state.config.voiceName,
           enabled: state.activeMode,
+          characterShortcuts: state.config.characterShortcuts,
         })
       );
     } catch (_) {
@@ -475,6 +483,9 @@
     if (d.theme) parsed.theme = d.theme;
     if (d.autoActive !== undefined) parsed.autoActive = d.autoActive === 'true';
     if (d.autoStart !== undefined) parsed.autoStartOnFirstClick = d.autoStart === 'true';
+    if (d.doubleTab !== undefined) parsed.activateOnDoubleTab = d.doubleTab === 'true';
+    if (d.characterShortcuts !== undefined) parsed.characterShortcuts = d.characterShortcuts !== 'false';
+    if (d.leafDivs !== undefined) parsed.includeLeafDivs = d.leafDivs !== 'false';
     if (d.pauseOnTabHide !== undefined) parsed.pauseOnTabHide = d.pauseOnTabHide !== 'false';
     if (d.hoverToRead !== undefined) parsed.hoverToRead = d.hoverToRead !== 'false';
     if (d.focusToRead !== undefined) parsed.focusToRead = d.focusToRead !== 'false';
@@ -676,6 +687,23 @@
     return `${label} ${t('typePrompt', elLang)}${valPart}`;
   }
 
+  const BLOCK_CHILD_SELECTOR =
+    'p, h1, h2, h3, h4, h5, h6, ul, ol, li, table, section, article, main, aside, header, footer, nav, form, blockquote, div';
+
+  function isLeafTextDiv(el) {
+    if (!el || el.nodeType !== 1 || el.tagName.toLowerCase() !== 'div') return false;
+    if (el.id === WIDGET_ID || el.closest('#' + WIDGET_ID)) return false;
+    if (el.querySelector(BLOCK_CHILD_SELECTOR)) return false;
+    const nodes = el.childNodes;
+    if (!nodes || !nodes.length) return false;
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i].nodeType === 3 && nodes[i].nodeValue && nodes[i].nodeValue.trim()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function getReadableMatch(target) {
     if (!target || target.nodeType !== 1) return null;
     if (target.closest('#' + WIDGET_ID)) return null;
@@ -688,8 +716,13 @@
       .filter(Boolean)
       .join(', ');
     const match = target.closest(combined);
-    if (!match || !isVisible(match)) return null;
-    return match;
+    if (match && isVisible(match)) return match;
+
+    if (state.config.includeLeafDivs) {
+      const div = target.closest('div');
+      if (div && isLeafTextDiv(div) && isVisible(div)) return div;
+    }
+    return null;
   }
 
   function getTableHeaderForCell(td) {
@@ -853,6 +886,7 @@
       state.config.interactiveSelector,
       'label',
       'img[alt]',
+      state.config.includeLeafDivs ? 'div' : '',
     ]
       .filter(Boolean)
       .join(', ');
@@ -862,6 +896,14 @@
     const result = [];
 
     for (const el of candidates) {
+      if (
+        el.tagName.toLowerCase() === 'div' &&
+        !el.matches(state.config.selector) &&
+        !el.matches(state.config.interactiveSelector) &&
+        !isLeafTextDiv(el)
+      ) {
+        continue;
+      }
       if (!isVisible(el)) continue;
 
       // Bir <label> doğrudan görünür bir input'a bağlıysa, input zaten kendi etiketini
@@ -1441,6 +1483,14 @@
     };
   }
 
+  function setCharacterShortcuts(enabled) {
+    state.config.characterShortcuts =
+      typeof enabled === 'boolean' ? enabled : !state.config.characterShortcuts;
+    savePreferences();
+    updateWidget();
+    return state.config.characterShortcuts;
+  }
+
   function configure(newConfig) {
     if (!newConfig || typeof newConfig !== 'object') return state.config;
     Object.assign(state.config, newConfig);
@@ -1452,6 +1502,7 @@
     }
     updateWidgetPositionAndTheme();
     updateWidgetLabels();
+    updateWidget();
     return Object.assign({}, state.config);
   }
 
@@ -1469,6 +1520,7 @@
       pitch: state.config.pitch,
       lang: state.config.lang,
       selectedVoice: state.selectedVoice ? state.selectedVoice.name : null,
+      characterShortcuts: Boolean(state.config.characterShortcuts),
     };
   }
 
@@ -1660,15 +1712,21 @@
       return;
     }
 
-    // Esc aktif moddayken form kutusunda olsa bile sesi susturup kapatabilir
+    // Esc aktif moddayken sesi susturup pasif moda döner (WCAG 2.1.2: preventDefault yok, sayfa modallarını engellemez)
     if (state.activeMode && key === 'escape') {
-      e.preventDefault();
       deactivate();
       return;
     }
 
-    // Ardışık 2 kez Tab tuşuna basılırsa klavye/ekran okuyucu kullanıcısı algılanır
-    if (!state.activeMode && e.key === 'Tab' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    // Opsiyonel 2x Tab aktivasyonu (ekran okuyucu çakışmasını önlemek için varsayılan kapalıdır)
+    if (
+      state.config.activateOnDoubleTab &&
+      !state.activeMode &&
+      e.key === 'Tab' &&
+      !e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey
+    ) {
       state.tabCount += 1;
       window.clearTimeout(state.tabTimer);
       state.tabTimer = window.setTimeout(() => {
@@ -1677,7 +1735,6 @@
       if (state.tabCount >= 2) {
         state.tabCount = 0;
         activate(false);
-        // Odaklanılan öğeyi hemen oku (ör: ilk link veya form kutusu)
         window.setTimeout(() => {
           if (document.activeElement && document.activeElement !== document.body) {
             handleFocusIn({ target: document.activeElement });
@@ -1689,8 +1746,8 @@
       return;
     }
 
-    // Yazı kutusu içindeyken tek harf kısayollarını kapat ki kullanıcı rahatça yazabilsin
-    if (!state.activeMode || isTypingTarget(e.target)) return;
+    // WCAG 2.1.4: Tek karakterli kısayollar pasif modda, yazı kutularında veya kullanıcı kapattığında devre dışıdır
+    if (!state.activeMode || !state.config.characterShortcuts || isTypingTarget(e.target)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     if (key === 'r') {
@@ -1862,6 +1919,7 @@
           padding: 0 16px;
         }
         .ed-btn.hidden { display: none; }
+        .ed-btn[aria-pressed="false"] { opacity: 0.52; }
         .ed-btn:focus-visible {
           outline: 3px solid #f59e0b;
           outline-offset: 2px;
@@ -1890,6 +1948,7 @@
           <button type="button" class="ed-btn primary" id="ed-play" aria-label="${t('open')}">🔊 ${t('listen')}</button>
           <button type="button" class="ed-btn hidden" id="ed-pause" aria-label="${t('pause')}" title="${t('pause')}">⏸</button>
           <button type="button" class="ed-btn hidden" id="ed-next" aria-label="${t('next')}" title="${t('next')}">⏭</button>
+          <button type="button" class="ed-btn hidden" id="ed-keys" aria-label="${t('shortcutsToggle')}" title="${t('shortcutsToggle')}" aria-pressed="true">⌨</button>
           <button type="button" class="ed-btn hidden" id="ed-stop" aria-label="${t('stop')}" title="${t('stop')}">⏹</button>
         </div>
       </div>
@@ -1905,6 +1964,7 @@
     shadow.getElementById('ed-stop').addEventListener('click', () => deactivate());
     shadow.getElementById('ed-prev').addEventListener('click', () => prev());
     shadow.getElementById('ed-next').addEventListener('click', () => next());
+    shadow.getElementById('ed-keys').addEventListener('click', () => setCharacterShortcuts());
 
     updateWidget();
   }
@@ -1915,11 +1975,13 @@
     const prevBtn = state.shadow.getElementById('ed-prev');
     const nextBtn = state.shadow.getElementById('ed-next');
     const stopBtn = state.shadow.getElementById('ed-stop');
+    const keysBtn = state.shadow.getElementById('ed-keys');
     const playBtn = state.shadow.getElementById('ed-play');
     if (hint) hint.textContent = t('closeHint');
     if (prevBtn) { prevBtn.setAttribute('aria-label', t('prev')); prevBtn.title = t('prev'); }
     if (nextBtn) { nextBtn.setAttribute('aria-label', t('next')); nextBtn.title = t('next'); }
     if (stopBtn) { stopBtn.setAttribute('aria-label', t('stop')); stopBtn.title = t('stop'); }
+    if (keysBtn) { keysBtn.setAttribute('aria-label', t('shortcutsToggle')); keysBtn.title = t('shortcutsToggle'); }
     if (playBtn) playBtn.setAttribute('aria-label', t('open'));
   }
 
@@ -1937,6 +1999,7 @@
     const pauseBtn = state.shadow.getElementById('ed-pause');
     const prevBtn = state.shadow.getElementById('ed-prev');
     const nextBtn = state.shadow.getElementById('ed-next');
+    const keysBtn = state.shadow.getElementById('ed-keys');
     const stopBtn = state.shadow.getElementById('ed-stop');
     const hintEl = state.shadow.getElementById('ed-hint');
     if (!playBtn || !pauseBtn) return;
@@ -1951,6 +2014,10 @@
     [prevBtn, pauseBtn, nextBtn, stopBtn].forEach((btn) => {
       if (btn) btn.classList.toggle('hidden', !showControls);
     });
+    if (keysBtn) {
+      keysBtn.classList.toggle('hidden', !showControls || isTouchDevice);
+      keysBtn.setAttribute('aria-pressed', String(Boolean(state.config.characterShortcuts)));
+    }
     if (hintEl) {
       hintEl.classList.toggle('visible', state.activeMode && !isTouchDevice);
     }
@@ -2057,7 +2124,7 @@
   /** @type {import('./echodom').EchoDOMAPI} */
   const EchoDOM = {
     __loaded: true,
-    version: '1.5.1',
+    version: '1.6.1',
     /** EchoDOM'u manuel başlatır / Initializes EchoDOM */
     init,
     /** DOM'daki okunabilir öğeleri yeniden tarar / Rescans readable DOM elements */
@@ -2110,6 +2177,8 @@
     getVoices,
     /** Özel telaffuz sözlüğü ekler / Adds custom pronunciation rules */
     setPronunciations,
+    /** WCAG 2.1.4: Tek harfli kısayolları (R, N, B, H...) açar veya kapatır / Toggles single-character shortcuts */
+    setCharacterShortcuts,
     /** Anlık çalışma durumunu döndürür / Returns current playback & state info */
     getState,
     /** Olay dinleyicisi ekler / Subscribes to an EchoDOM event */

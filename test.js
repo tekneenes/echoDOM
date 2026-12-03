@@ -105,12 +105,20 @@ function createMockContext(lang = 'tr-TR') {
   return context.EchoDOM;
 }
 
-// 1. Pasif başlangıç ve aktivasyon testi
+const pkg = require('./package.json');
+
+// 1. Pasif başlangıç, sürüm tutarlılığı ve WCAG 2.1.4 kısayol kontrolü testi
 {
   const EchoDOM = createMockContext('tr-TR');
+  assert.strictEqual(EchoDOM.version, pkg.version, 'echodom.js ve package.json sürümü birebir aynı olmalı');
   const st = EchoDOM.getState();
   assert.strictEqual(st.supported, true);
   assert.strictEqual(st.activeMode, false, 'Normal kullanıcıyı korumak için pasif başlamalı');
+  assert.strictEqual(st.characterShortcuts, true);
+
+  assert.strictEqual(EchoDOM.setCharacterShortcuts(false), false, 'WCAG 2.1.4 tek harf kısayolları kapatılabilmeli');
+  assert.strictEqual(EchoDOM.getState().characterShortcuts, false);
+  assert.strictEqual(EchoDOM.setCharacterShortcuts(true), true);
 
   EchoDOM.activate(false);
   assert.strictEqual(EchoDOM.getState().activeMode, true);

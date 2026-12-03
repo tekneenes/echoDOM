@@ -58,6 +58,8 @@ export interface EchoDOMConfig {
   autoActive?: boolean;
   /** Start reading screen on first pointer click when active (default: false) */
   autoStartOnFirstClick?: boolean;
+  /** Optional 2x Tab auto-activation; false by default to prevent screen-reader overlap */
+  activateOnDoubleTab?: boolean;
   /** Pause speech when browser tab becomes hidden (default: true) */
   pauseOnTabHide?: boolean;
   /** Enable/disable viewport-aware reading and scroll-to-continue (default: true) */
@@ -80,8 +82,12 @@ export interface EchoDOMConfig {
   autoScroll?: boolean;
   /** Highlight currently spoken element (default: true) */
   highlight?: boolean;
-  /** Enable keyboard shortcuts (Alt+R, R, P, Esc, N, B, H, V, +/-) (default: true) */
+  /** Enable keyboard shortcuts (Alt+R, Esc, etc.) (default: true) */
   keyboardShortcuts?: boolean;
+  /** WCAG 2.1.4: Enable single-character shortcuts (R, P, N, B, H, V, +/-) when active (default: true) */
+  characterShortcuts?: boolean;
+  /** Read leaf <div> elements containing direct text nodes such as prices or alerts (default: true) */
+  includeLeafDivs?: boolean;
   /** Normalize math symbols, currencies, and abbreviations in 10 languages (default: true) */
   smartPronunciation?: boolean;
   /** Custom dictionary of text replacements for speech (e.g. { API: 'ey pi ay' }) */
@@ -111,6 +117,7 @@ export interface EchoDOMState {
   pitch: number;
   lang: string;
   selectedVoice: string | null;
+  characterShortcuts: boolean;
 }
 
 export interface EchoDOMSpeakOptions {
@@ -187,6 +194,8 @@ export interface EchoDOMAPI {
   getVoices(langFilter?: string): SpeechSynthesisVoice[];
   /** Merges custom pronunciation rules into the pronunciation dictionary. */
   setPronunciations(customMap: Record<string, string>): Record<string, string>;
+  /** WCAG 2.1.4: Enables or disables single-character shortcuts (R, P, N, B, H, V, +/-). */
+  setCharacterShortcuts(enabled?: boolean): boolean;
 
   /** Returns a snapshot of the current EchoDOM state. */
   getState(): EchoDOMState;
