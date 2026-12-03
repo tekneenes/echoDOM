@@ -10,7 +10,7 @@
  * - Reads visible viewport items (R) including leaf text <div>s, <nav> links, forms & tables.
  * - Full 10-language UI, form/table guidance, and symbol/URL normalizer (tr, en, de, fr, es, it, pt, ru, ar, nl).
  *
- * @version 1.6.1
+ * @version 1.7.0
  * @license CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
  */
 (function (global) {
@@ -28,6 +28,7 @@
   const HIGHLIGHT_CLASS = 'echodom-active-element';
   const STYLE_ID = 'echodom-page-styles';
   const WIDGET_ID = 'echodom-widget-root';
+  const SKIP_LINK_ID = 'echodom-skip-link';
 
   const DEFAULT_CONFIG = {
     lang: document.documentElement.lang || navigator.language || 'tr-TR',
@@ -54,6 +55,9 @@
     highlight: true,
     keyboardShortcuts: true,
     characterShortcuts: true, // WCAG 2.1.4: Tek harfli kısayollar kullanıcı tarafından kapatılabilir
+    autoSkipLink: true,       // WCAG 2.4.1: Sayfada yoksa otomatik "Ana içeriğe geç" bağlantısı ekler
+    liveAnnouncements: true,  // WCAG 4.1.3: Dinamik [role="alert"], [role="status"], [aria-live] mesajlarını okur
+    autoAudit: false,         // true ise sayfa yüklendiğinde konsola WCAG denetim raporu yazar
     smartPronunciation: true,
     modes: null, // 'all' | 'none' | false | string[] | { hover?: boolean, ... }
     pronunciations: null,
@@ -77,6 +81,7 @@
       selectPrompt: 'açılır liste, ok tuşlarıyla seçebilirsiniz', checkboxLabel: 'onay kutusu', radioLabel: 'seçenek kutusu',
       checked: 'işaretli', unchecked: 'işaretli değil', currentValue: 'mevcut değer', charsEntered: 'karakter girildi',
       shortcutsToggle: 'Tek harf kısayolları Aç/Kapat (WCAG 2.1.4)',
+      skipToMain: 'Ana içeriğe geç',
     },
     en: {
       listen: 'Listen', reread: 'Re-read (R)', pause: 'Pause (P)', resume: 'Resume (P)',
@@ -88,6 +93,7 @@
       selectPrompt: 'dropdown list, use arrow keys to choose', checkboxLabel: 'checkbox', radioLabel: 'radio button',
       checked: 'checked', unchecked: 'not checked', currentValue: 'current value', charsEntered: 'characters entered',
       shortcutsToggle: 'Toggle single-key shortcuts (WCAG 2.1.4)',
+      skipToMain: 'Skip to main content',
     },
     de: {
       listen: 'Anhören', reread: 'Neu lesen (R)', pause: 'Pause (P)', resume: 'Weiter (P)',
@@ -99,6 +105,7 @@
       selectPrompt: 'Auswahlliste, mit Pfeiltasten wählen', checkboxLabel: 'Kontrollkästchen', radioLabel: 'Optionsfeld',
       checked: 'aktiviert', unchecked: 'nicht aktiviert', currentValue: 'aktueller Wert', charsEntered: 'Zeichen eingegeben',
       shortcutsToggle: 'Einzeltasten-Kurzbefehle ein/aus (WCAG 2.1.4)',
+      skipToMain: 'Zum Hauptinhalt springen',
     },
     fr: {
       listen: 'Écouter', reread: 'Relire (R)', pause: 'Pause (P)', resume: 'Reprendre (P)',
@@ -109,6 +116,7 @@
       formField: 'Champ', typePrompt: 'zone de texte, vous pouvez écrire', passwordPrompt: 'mot de passe, vous pouvez écrire',
       selectPrompt: 'liste déroulante, utilisez les flèches', checkboxLabel: 'case à cocher', radioLabel: 'bouton radio',
       checked: 'coché', unchecked: 'non coché', currentValue: 'valeur actuelle', charsEntered: 'caractères saisis',
+      skipToMain: 'Aller au contenu principal',
     },
     es: {
       listen: 'Escuchar', reread: 'Releer (R)', pause: 'Pausa (P)', resume: 'Reanudar (P)',
@@ -119,6 +127,7 @@
       formField: 'Campo', typePrompt: 'cuadro de texto, puede escribir ahora', passwordPrompt: 'contraseña, puede escribir ahora',
       selectPrompt: 'lista desplegable, use las flechas', checkboxLabel: 'casilla', radioLabel: 'opción',
       checked: 'marcado', unchecked: 'no marcado', currentValue: 'valor actual', charsEntered: 'caracteres ingresados',
+      skipToMain: 'Saltar al contenido principal',
     },
     it: {
       listen: 'Ascolta', reread: 'Rileggi (R)', pause: 'Pausa (P)', resume: 'Riprendi (P)',
@@ -129,6 +138,7 @@
       formField: 'Campo', typePrompt: 'casella di testo, puoi scrivere', passwordPrompt: 'password, puoi scrivere',
       selectPrompt: 'menu a tendina, usa le frecce', checkboxLabel: 'casella di controllo', radioLabel: 'pulsante di opzione',
       checked: 'selezionato', unchecked: 'non selezionato', currentValue: 'valore attuale', charsEntered: 'caratteri inseriti',
+      skipToMain: 'Salta al contenuto principale',
     },
     pt: {
       listen: 'Ouvir', reread: 'Reler (R)', pause: 'Pausar (P)', resume: 'Retomar (P)',
@@ -139,6 +149,7 @@
       formField: 'Campo', typePrompt: 'caixa de texto, pode digitar agora', passwordPrompt: 'senha, pode digitar agora',
       selectPrompt: 'lista suspensa, use as setas', checkboxLabel: 'caixa de seleção', radioLabel: 'botão de opção',
       checked: 'marcado', unchecked: 'desmarcado', currentValue: 'valor atual', charsEntered: 'caracteres digitados',
+      skipToMain: 'Ir para o conteúdo principal',
     },
     ru: {
       listen: 'Слушать', reread: 'Сначала (R)', pause: 'Пауза (P)', resume: 'Продолжить (P)',
@@ -149,6 +160,7 @@
       formField: 'Поле', typePrompt: 'текстовое поле, можно вводить текст', passwordPrompt: 'поле пароля, можно вводить',
       selectPrompt: 'выпадающий список, используйте стрелки', checkboxLabel: 'флажок', radioLabel: 'переключатель',
       checked: 'отмечено', unchecked: 'не отмечено', currentValue: 'текущее значение', charsEntered: 'символов введено',
+      skipToMain: 'Перейти к основному содержимому',
     },
     ar: {
       listen: 'استماع', reread: 'إعادة القراءة (R)', pause: 'إيقاف مؤقت (P)', resume: 'متابعة (P)',
@@ -159,6 +171,7 @@
       formField: 'حقل', typePrompt: 'مربع نص، يمكنك الكتابة الآن', passwordPrompt: 'حقل كلمة المرور، يمكنك الكتابة الآن',
       selectPrompt: 'قائمة منسدلة، استخدم الأسهم للاختيار', checkboxLabel: 'مربع اختيار', radioLabel: 'زر خيار',
       checked: 'محدد', unchecked: 'غير محدد', currentValue: 'القيمة الحالية', charsEntered: 'أحرف مدخلة',
+      skipToMain: 'تخطي إلى المحتوى الرئيسي',
     },
     nl: {
       listen: 'Luisteren', reread: 'Opnieuw (R)', pause: 'Pauze (P)', resume: 'Hervatten (P)',
@@ -169,6 +182,7 @@
       formField: 'Veld', typePrompt: 'tekstvak, u kunt nu typen', passwordPrompt: 'wachtwoordveld, u kunt nu typen',
       selectPrompt: 'keuzelijst, gebruik pijltjestoetsen', checkboxLabel: 'selectievakje', radioLabel: 'keuzerondje',
       checked: 'aangevinkt', unchecked: 'niet aangevinkt', currentValue: 'huidige waarde', charsEntered: 'tekens ingevoerd',
+      skipToMain: 'Ga naar hoofdinhoud',
     },
   };
 
@@ -486,6 +500,9 @@
     if (d.doubleTab !== undefined) parsed.activateOnDoubleTab = d.doubleTab === 'true';
     if (d.characterShortcuts !== undefined) parsed.characterShortcuts = d.characterShortcuts !== 'false';
     if (d.leafDivs !== undefined) parsed.includeLeafDivs = d.leafDivs !== 'false';
+    if (d.skipLink !== undefined) parsed.autoSkipLink = d.skipLink !== 'false';
+    if (d.liveAnnouncements !== undefined) parsed.liveAnnouncements = d.liveAnnouncements !== 'false';
+    if (d.audit !== undefined) parsed.autoAudit = d.audit === 'true';
     if (d.pauseOnTabHide !== undefined) parsed.pauseOnTabHide = d.pauseOnTabHide !== 'false';
     if (d.hoverToRead !== undefined) parsed.hoverToRead = d.hoverToRead !== 'false';
     if (d.focusToRead !== undefined) parsed.focusToRead = d.focusToRead !== 'false';
@@ -516,6 +533,8 @@
     widget: 'autoWidget',
     highlight: 'highlight',
     scroll: 'autoScroll',
+    skipLink: 'autoSkipLink',
+    live: 'liveAnnouncements',
   };
 
   function applyModes(modesInput) {
@@ -744,6 +763,28 @@
     return (th.innerText || th.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  // Yazısız ikon linkler (<a href="/iletisim"><svg>...</svg></a>) için anlamlı isim kurtarma
+  function extractFallbackLinkName(el) {
+    if (!el || el.tagName.toLowerCase() !== 'a') return '';
+    const href = (el.getAttribute('href') || '').trim();
+    if (!href || href === '#' || /^javascript:/i.test(href)) return '';
+    if (/^mailto:/i.test(href)) return href.replace(/^mailto:/i, '').split('?')[0];
+    if (/^tel:/i.test(href)) return href.replace(/^tel:/i, '');
+
+    try {
+      const cleaned = href.split('#')[0].split('?')[0].replace(/\/+$/, '');
+      const noOrigin = cleaned.replace(/^https?:\/\/[^/]+/i, '');
+      const target = noOrigin || cleaned.replace(/^https?:\/\/(www\.)?/i, '');
+      const human = decodeURIComponent(target)
+        .replace(/\.(html?|php|aspx?|jsp)$/i, '')
+        .replace(/[/\-_]+/g, ' ')
+        .trim();
+      return human;
+    } catch (_) {
+      return '';
+    }
+  }
+
   function getElementLang(el) {
     if (!el || !el.closest) return state.config.lang;
     const langHolder = el.closest('[lang]');
@@ -777,18 +818,27 @@
 
     let rawText = '';
     if (tag === 'img') {
-      rawText = el.getAttribute('alt') || '';
+      rawText = el.getAttribute('alt') || el.getAttribute('title') || '';
     } else if (tag === 'input') {
-      rawText = el.value || el.getAttribute('aria-label') || '';
+      rawText = el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '';
     } else {
+      const childImgAlt =
+        el.querySelector && el.querySelector('img[alt]')
+          ? el.querySelector('img[alt]').getAttribute('alt')
+          : '';
       rawText =
         el.getAttribute('aria-label') ||
         el.innerText ||
         el.textContent ||
+        childImgAlt ||
+        el.getAttribute('title') ||
         '';
     }
 
-    const cleanText = rawText.replace(/\s+/g, ' ').trim();
+    let cleanText = rawText.replace(/\s+/g, ' ').trim();
+    if (!cleanText && tag === 'a') {
+      cleanText = extractFallbackLinkName(el);
+    }
     if (!cleanText) return { text: '', type: 'text', lang: elLang };
 
     let type = 'text';
@@ -1550,14 +1600,206 @@
         border-radius: 4px !important;
         transition: background-color 0.2s ease, outline-color 0.2s ease;
       }
+      #${SKIP_LINK_ID} {
+        position: fixed !important;
+        top: -120px !important;
+        left: 16px !important;
+        z-index: 2147483647 !important;
+        padding: 12px 18px !important;
+        border-radius: 10px !important;
+        background: #0f172a !important;
+        color: #ffffff !important;
+        font-family: system-ui, -apple-system, sans-serif !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        text-decoration: none !important;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.35) !important;
+        outline: 3px solid #f59e0b !important;
+        transition: top 0.15s ease !important;
+      }
+      #${SKIP_LINK_ID}:focus, #${SKIP_LINK_ID}:focus-visible {
+        top: 16px !important;
+      }
       @media (prefers-reduced-motion: reduce) {
-        .${HIGHLIGHT_CLASS} {
+        .${HIGHLIGHT_CLASS}, #${SKIP_LINK_ID} {
           transition: none !important;
         }
       }
     `;
     document.head.appendChild(style);
     state.pageStyle = style;
+  }
+
+  // WCAG 2.4.1 (Bypass Blocks): Sayfada yoksa en başa görünmez (Tab ile açılan) "Ana içeriğe geç" bağlantısı ekler
+  function ensureSkipLink() {
+    if (!document.body || !state.config.autoSkipLink) return;
+    if (document.getElementById(SKIP_LINK_ID)) {
+      document.getElementById(SKIP_LINK_ID).textContent = t('skipToMain');
+      return;
+    }
+
+    const firstLinks = Array.from(document.body.querySelectorAll('a[href^="#"]')).slice(0, 4);
+    const hasNativeSkip = firstLinks.some((a) =>
+      /skip|main|content|icerik|içerik/i.test((a.textContent || '') + ' ' + (a.getAttribute('href') || ''))
+    );
+    if (hasNativeSkip) return;
+
+    const mainEl =
+      document.querySelector('main, [role="main"], #main, #content, #icerik, article') ||
+      document.querySelector('h1');
+    if (!mainEl) return;
+
+    if (!mainEl.id) {
+      mainEl.id = 'echodom-main-target';
+    }
+    const skip = document.createElement('a');
+    skip.id = SKIP_LINK_ID;
+    skip.href = '#' + mainEl.id;
+    skip.textContent = t('skipToMain');
+    skip.setAttribute('data-echodom-ignore', 'true');
+    skip.addEventListener('click', (e) => {
+      const target = document.getElementById(mainEl.id);
+      if (target) {
+        e.preventDefault();
+        if (!target.hasAttribute('tabindex')) {
+          target.setAttribute('tabindex', '-1');
+        }
+        target.focus({ preventScroll: false });
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    if (document.body.firstChild) {
+      document.body.insertBefore(skip, document.body.firstChild);
+    } else {
+      document.body.appendChild(skip);
+    }
+  }
+
+  function removeSkipLink() {
+    const el = document.getElementById(SKIP_LINK_ID);
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  /**
+   * Geliştirici için WCAG 2.2 AA & TS EN 301 549 hızlı sayfa erişilebilirlik denetimi.
+   */
+  function audit(options) {
+    const opts = options || {};
+    const issues = [];
+
+    // 1. WCAG 3.1.1: <html lang>
+    if (!document.documentElement.lang || !document.documentElement.lang.trim()) {
+      issues.push({
+        rule: 'html-lang',
+        wcag: '3.1.1',
+        element: document.documentElement,
+        message: 'Missing lang attribute on <html> element (e.g. <html lang="tr">).',
+      });
+    }
+
+    // 2. WCAG 2.4.2: <title>
+    if (!document.title || !document.title.trim()) {
+      issues.push({
+        rule: 'document-title',
+        wcag: '2.4.2',
+        element: document.head,
+        message: 'Document is missing a non-empty <title> element.',
+      });
+    }
+
+    // 3. WCAG 1.3.1 / 2.4.1: <main>
+    if (document.body && !document.querySelector('main, [role="main"]')) {
+      issues.push({
+        rule: 'main-landmark',
+        wcag: '1.3.1',
+        element: document.body,
+        message: 'Page has no <main> or [role="main"] landmark.',
+      });
+    }
+
+    if (document.body) {
+      // 4. WCAG 1.1.1: <img alt>
+      Array.from(document.body.querySelectorAll('img')).forEach((img) => {
+        if (img.closest('#' + WIDGET_ID) || img.getAttribute('aria-hidden') === 'true') return;
+        if (!img.hasAttribute('alt')) {
+          issues.push({
+            rule: 'img-alt',
+            wcag: '1.1.1',
+            element: img,
+            message: 'Image is missing alt attribute (use alt="" if decorative).',
+          });
+        }
+      });
+
+      // 5. WCAG 4.1.2: <button> & <a href> accessible name
+      Array.from(document.body.querySelectorAll('button, a[href]')).forEach((el) => {
+        if (el.closest('#' + WIDGET_ID) || el.id === SKIP_LINK_ID || el.getAttribute('aria-hidden') === 'true') return;
+        const hasName =
+          (el.innerText || el.textContent || '').trim() ||
+          (el.getAttribute('aria-label') || '').trim() ||
+          el.getAttribute('aria-labelledby') ||
+          (el.getAttribute('title') || '').trim() ||
+          el.querySelector('img[alt]:not([alt=""])');
+        if (!hasName) {
+          issues.push({
+            rule: el.tagName.toLowerCase() === 'button' ? 'button-name' : 'link-name',
+            wcag: '4.1.2',
+            element: el,
+            message: `<${el.tagName.toLowerCase()}> has no accessible text or aria-label.`,
+          });
+        }
+      });
+
+      // 6. WCAG 1.3.1 / 3.3.2: Form labels
+      Array.from(document.body.querySelectorAll('input, select, textarea')).forEach((ctrl) => {
+        if (!isFormControl(ctrl) || !isVisible(ctrl)) return;
+        if (!getFormLabelText(ctrl)) {
+          issues.push({
+            rule: 'form-label',
+            wcag: '3.3.2',
+            element: ctrl,
+            message: 'Form control has no associated <label>, aria-label, or placeholder.',
+          });
+        }
+      });
+
+      // 7. WCAG 1.3.1 / 2.4.6: Heading hierarchy
+      const headings = Array.from(document.body.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter(isVisible);
+      let prevLevel = 0;
+      headings.forEach((h) => {
+        const level = Number(h.tagName.slice(1));
+        if (prevLevel > 0 && level > prevLevel + 1) {
+          issues.push({
+            rule: 'heading-order',
+            wcag: '1.3.1',
+            element: h,
+            message: `Skipped heading level from <h${prevLevel}> to <h${level}>.`,
+          });
+        }
+        prevLevel = level;
+      });
+    }
+
+    const totalChecks = 7;
+    const failedRules = new Set(issues.map((i) => i.rule)).size;
+    const score = Math.max(0, Math.round(((totalChecks - failedRules) / totalChecks) * 100));
+    const report = {
+      passed: issues.length === 0,
+      score,
+      issueCount: issues.length,
+      issues,
+    };
+
+    if (!opts.silent && typeof console !== 'undefined') {
+      if (issues.length === 0) {
+        console.info('[EchoDOM Audit] 100% Passed — Zero WCAG structural issues detected.');
+      } else {
+        console.warn(`[EchoDOM Audit] Score: ${score}/100 — ${issues.length} issue(s) found:`, issues);
+      }
+    }
+    emit('audit', report);
+    return report;
   }
 
   function isTypingTarget(el) {
@@ -1785,13 +2027,41 @@
     if (state.observer) state.observer.disconnect();
 
     state.observer = new MutationObserver((mutations) => {
-      const relevant = mutations.some(
-        (m) =>
-          m.target &&
-          m.target.nodeType === 1 &&
-          !m.target.closest('#' + WIDGET_ID)
-      );
+      const relevant = mutations.some((m) => {
+        const el = m.target && (m.target.nodeType === 1 ? m.target : m.target.parentElement);
+        return el && !el.closest('#' + WIDGET_ID) && el.id !== SKIP_LINK_ID;
+      });
       if (!relevant) return;
+
+      // WCAG 4.1.3: Aktif moddayken [role="alert"], [role="status"], [aria-live] bildirimlerini anında seslendir
+      if (state.activeMode && state.unlocked && state.config.liveAnnouncements) {
+        for (let i = 0; i < mutations.length; i++) {
+          const m = mutations[i];
+          const baseEl = m.target && (m.target.nodeType === 1 ? m.target : m.target.parentElement);
+          if (!baseEl || baseEl.closest('#' + WIDGET_ID)) continue;
+          const liveRegion =
+            baseEl.closest('[role="alert"], [role="status"], [aria-live="assertive"], [aria-live="polite"]') ||
+            (m.addedNodes &&
+              Array.from(m.addedNodes).find(
+                (n) => n.nodeType === 1 && n.matches && n.matches('[role="alert"], [role="status"], [aria-live]')
+              ));
+          if (liveRegion && isVisible(liveRegion)) {
+            const msg = (liveRegion.innerText || liveRegion.textContent || '').replace(/\s+/g, ' ').trim();
+            const now = Date.now();
+            if (msg && (msg !== state.lastLiveText || now - (state.lastLiveTime || 0) > 2500)) {
+              state.lastLiveText = msg;
+              state.lastLiveTime = now;
+              const isAssertive =
+                liveRegion.getAttribute('role') === 'alert' ||
+                liveRegion.getAttribute('aria-live') === 'assertive';
+              if (isAssertive || !state.speaking) {
+                speak(liveRegion, { scroll: false });
+              }
+              break;
+            }
+          }
+        }
+      }
 
       window.clearTimeout(state.observeTimer);
       state.observeTimer = window.setTimeout(() => {
@@ -1804,7 +2074,7 @@
     });
 
     if (document.body) {
-      state.observer.observe(document.body, { childList: true, subtree: true });
+      state.observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
     if (state.langObserver) state.langObserver.disconnect();
@@ -1815,6 +2085,7 @@
         state.config.voiceName = null;
         loadVoices();
         scan();
+        ensureSkipLink();
         updateWidgetLabels();
         updateWidget();
         emit('langChanged', { lang: htmlLang });
@@ -2062,9 +2333,13 @@
     }
 
     scan();
+    ensureSkipLink();
     createWidget();
     syncToggleButtons();
     startObserver();
+    if (state.config.autoAudit) {
+      audit();
+    }
 
     document.addEventListener('pointerdown', handleFirstPointer, true);
     document.addEventListener('click', handleReadTriggerClick);
@@ -2085,6 +2360,7 @@
   function destroy() {
     stop(true);
     syncFormTabStops(false);
+    removeSkipLink();
     window.clearTimeout(state.hoverTimer);
     window.clearTimeout(state.scrollTimer);
     window.clearTimeout(state.observeTimer);
@@ -2124,9 +2400,11 @@
   /** @type {import('./echodom').EchoDOMAPI} */
   const EchoDOM = {
     __loaded: true,
-    version: '1.6.1',
+    version: '1.7.0',
     /** EchoDOM'u manuel başlatır / Initializes EchoDOM */
     init,
+    /** Sayfayı WCAG 2.2 AA yapısal kurallarına göre denetler / Audits page for WCAG 2.2 structural issues */
+    audit,
     /** DOM'daki okunabilir öğeleri yeniden tarar / Rescans readable DOM elements */
     scan,
     /** Çalışma anında ayarları günceller / Updates configuration at runtime */

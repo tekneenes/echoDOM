@@ -8,7 +8,9 @@ export type EchoDOMModeName =
   | 'pronunciation'
   | 'widget'
   | 'highlight'
-  | 'scroll';
+  | 'scroll'
+  | 'skipLink'
+  | 'live';
 
 export type EchoDOMModesInput =
   | 'all'
@@ -33,6 +35,7 @@ export type EchoDOMEvent =
   | 'scanned'
   | 'voiceChanged'
   | 'langChanged'
+  | 'audit'
   | 'error';
 
 export interface EchoDOMConfig {
@@ -88,6 +91,12 @@ export interface EchoDOMConfig {
   characterShortcuts?: boolean;
   /** Read leaf <div> elements containing direct text nodes such as prices or alerts (default: true) */
   includeLeafDivs?: boolean;
+  /** WCAG 2.4.1: Automatically inject a hidden focusable 'Skip to main content' link if missing (default: true) */
+  autoSkipLink?: boolean;
+  /** WCAG 4.1.3: Automatically announce dynamic [role="alert"], [role="status"], [aria-live] updates when active (default: true) */
+  liveAnnouncements?: boolean;
+  /** Run EchoDOM.audit() automatically on initialization (default: false) */
+  autoAudit?: boolean;
   /** Normalize math symbols, currencies, and abbreviations in 10 languages (default: true) */
   smartPronunciation?: boolean;
   /** Custom dictionary of text replacements for speech (e.g. { API: 'ey pi ay' }) */
@@ -132,12 +141,28 @@ export interface EchoDOMItem {
   lang: string;
 }
 
+export interface EchoDOMAuditIssue {
+  rule: string;
+  wcag: string;
+  element: Element | null;
+  message: string;
+}
+
+export interface EchoDOMAuditReport {
+  passed: boolean;
+  score: number;
+  issueCount: number;
+  issues: EchoDOMAuditIssue[];
+}
+
 export interface EchoDOMAPI {
   readonly __loaded: boolean;
   readonly version: string;
 
   /** Initializes EchoDOM (called automatically unless data-manual="true"). */
   init(customConfig?: EchoDOMConfig): EchoDOMAPI;
+  /** Audits the current page against core WCAG 2.2 AA / TS EN 301 549 structural checks. */
+  audit(options?: { silent?: boolean }): EchoDOMAuditReport;
   /** Scans the DOM (or rootElement) for readable elements and refreshes the queue. */
   scan(rootElement?: Element | string): EchoDOMItem[];
   /** Updates EchoDOM configuration at runtime. */

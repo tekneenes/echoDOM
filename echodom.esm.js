@@ -3,6 +3,7 @@ import './echodom.js';
 const api = (typeof window !== 'undefined' ? window : globalThis).EchoDOM;
 
 export const init = (...args) => api.init(...args);
+export const audit = (...args) => api.audit(...args);
 export const scan = (...args) => api.scan(...args);
 export const configure = (...args) => api.configure(...args);
 export const setModes = (...args) => api.setModes(...args);

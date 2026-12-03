@@ -38,10 +38,13 @@ function createMockContext(lang = 'tr-TR') {
     readyState: 'complete',
     currentScript: null,
     hidden: false,
+    title: 'EchoDOM Test Sayfası',
     documentElement: { lang, clientHeight: 800, clientWidth: 1200 },
     head: { appendChild: noop },
     body: {
+      firstChild: null,
       appendChild: noop,
+      insertBefore: noop,
       querySelectorAll: () => [],
     },
     activeElement: null,
@@ -205,6 +208,36 @@ const pkg = require('./package.json');
   assert.strictEqual(kismi.hover, false);
   assert.strictEqual(kismi.observe, false);
   assert.strictEqual(kismi.viewport, true);
+}
+
+// 6. Yazısız ikon link href kurtarma & WCAG audit() testi
+{
+  const EchoDOM = createMockContext('tr-TR');
+  const fakeLink = {
+    nodeType: 1,
+    tagName: 'A',
+    innerText: '',
+    textContent: '',
+    getAttribute(attr) {
+      if (attr === 'href') return '/iletisim-formu.html?kaynak=ust';
+      return null;
+    },
+    querySelector: () => null,
+    closest: () => null,
+    classList: { add: () => {}, remove: () => {} },
+  };
+  spokenUtterances.length = 0;
+  EchoDOM.speak(fakeLink);
+  assert.strictEqual(spokenUtterances.length, 1);
+  assert.ok(
+    spokenUtterances[0].text.includes('iletisim formu'),
+    'Yazısız ikon link href üzerinden okunabilmeli: ' + spokenUtterances[0].text
+  );
+
+  // Mock ortamda <main> olmadığı için audit main-landmark uyarısı bulmalı
+  const report = EchoDOM.audit({ silent: true });
+  assert.strictEqual(typeof report.score, 'number');
+  assert.ok(report.issues.some((i) => i.rule === 'main-landmark'));
 }
 
 console.log('✅ Tüm EchoDOM birim testleri başarıyla geçti!');

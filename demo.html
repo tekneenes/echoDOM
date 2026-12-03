@@ -132,7 +132,14 @@
         <button type="button" class="btn sm" onclick="addAndScan()" data-i18n="btnDynamic">
           Dinamik Paragraf Ekle
         </button>
+        <button type="button" class="btn sm" onclick="runWcagAudit()">
+          WCAG Denetimi (audit)
+        </button>
+        <button type="button" class="btn sm" onclick="triggerLiveAlert()">
+          Canlı Bildirim Testi
+        </button>
       </div>
+      <div id="live-status-box" role="status" aria-live="polite" style="margin-top:8px;font-weight:600;color:var(--accent);"></div>
       <div id="dynamic-area"></div>
       <div id="event-log" data-echodom-ignore>Olay günlüğü bekleniyor...</div>
     </section>
@@ -297,6 +304,17 @@
       area.appendChild(p);
       const items = window.EchoDOM.scan();
       logMsg('Yeni öğe eklendi. Toplam taranan öğe: ' + items.length);
+    }
+
+    function runWcagAudit() {
+      const rep = window.EchoDOM.audit();
+      logMsg(`WCAG 2.2 Denetim Puanı: ${rep.score}/100 — Tespit edilen eksik: ${rep.issueCount}`);
+    }
+
+    function triggerLiveAlert() {
+      if (!window.EchoDOM.getState().activeMode) window.EchoDOM.activate(false);
+      document.getElementById('live-status-box').textContent =
+        'Sepetinize ürün eklendi! (Saat: ' + new Date().toLocaleTimeString() + ')';
     }
 
     window.addEventListener('DOMContentLoaded', () => {
