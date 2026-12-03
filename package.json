@@ -25,7 +25,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "npx -y esbuild echodom.js --minify --charset=utf8 --outfile=echodom.min.js",
+    "build": "npx -y esbuild echodom.js --minify --charset=utf8 --outfile=echodom.min.js && cp echodom.min.js integrations/chrome-extension/echodom.min.js",
     "test": "node test.js"
   },
   "keywords": [

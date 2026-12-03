@@ -157,18 +157,19 @@ Canlı destek veya sepet ikonlarıyla çakışmaması için köşe boşlukların
 - `EchoDOM.speak(textOrElement, options?)` — Özel bir metni veya DOM elemanını tek seferlik okur (`options.onEnd`, `options.scroll`).
 - `EchoDOM.speakItem(index)` — Taranmış listedeki belirli indeksteki öğeyi okur.
 
-### Ses ve Telaffuz Ayarları
+### Ses, Metin Büyütme ve Telaffuz Ayarları
 - `EchoDOM.setRate(rate, announce?)` — Hızı `0.5–2.0` arasında ayarlar.
 - `EchoDOM.setPitch(pitch)` — Ses tonunu `0.5–2.0` arasında ayarlar.
+- `EchoDOM.setTextScale(scale)` — Sayfa yazı boyutunu `1.0–1.5` arasında ölçekler (`A+ / A-` widget düğmeleri ve `zoom` modu).
 - `EchoDOM.setVoice(nameOrLang)` — İsme veya dil koduna göre ses seçer.
 - `EchoDOM.nextVoice()` — Mevcut dildeki sesler arasında geçiş yapar.
 - `EchoDOM.getVoices(langFilter?)` — Cihazdaki sesleri listeler.
 - `EchoDOM.setPronunciations(customMap)` — Özel telaffuz sözlüğü ekler (ör. `{ "API": "ey pi ay" }`).
 
 ### Durum ve Olaylar (Events)
-- `EchoDOM.getState()` — Anlık durumu (`supported`, `unlocked`, `viewportMode`, `speaking`, `paused`, `activeIndex`, `totalItems`, `rate`, `pitch`, `lang`, `selectedVoice`) döndürür.
+- `EchoDOM.getState()` — Anlık durumu (`supported`, `unlocked`, `viewportMode`, `speaking`, `paused`, `activeIndex`, `totalItems`, `rate`, `pitch`, `lang`, `selectedVoice`, `characterShortcuts`, `textScale`) döndürür.
 - `EchoDOM.on(event, callback)` / `EchoDOM.off(event, callback)`
-  - Olaylar: `'unlocked'`, `'start'`, `'pause'`, `'resume'`, `'stop'`, `'end'`, `'viewportDone'`, `'change'`, `'scanned'`, `'voiceChanged'`, `'langChanged'`, `'error'`.
+  - Olaylar: `'unlocked'`, `'start'`, `'pause'`, `'resume'`, `'stop'`, `'end'`, `'viewportDone'`, `'change'`, `'scanned'`, `'voiceChanged'`, `'langChanged'`, `'zoomChanged'`, `'audit'`, `'error'`.
 
 ```js
 EchoDOM.on('change', (data) => {
@@ -180,6 +181,14 @@ EchoDOM.setPronunciations({
   'JS': 'Cava Skript'
 });
 ```
+
+---
+
+## Hazır Entegrasyonlar (`integrations/`)
+
+- **Chrome Eklentisi (Manifest V3) — `integrations/chrome-extension/`:** EchoDOM eklenmemiş herhangi bir web sitesinde varsayılan erişilebilirlik katmanı olarak otomatik çalışır. Chrome'da `chrome://extensions` → **Geliştirici Modu** → **Paketsiz öğe yükle** ile doğrudan yüklenebilir; sayfada zaten EchoDOM varsa çakışma yaşamamak için kendini duraklatır.
+- **WordPress Eklentisi — `integrations/echodom-wp.php`:** Tek dosyalık eklenti olarak `wp-content/plugins/` içine veya `.zip` ile yüklenebilir; site dilini otomatik algılar ve `echodom.min.js@v1.8.0` dosyasını `defer` ile yükler.
+- **React / Next.js Bileşeni — `integrations/EchoDOM.tsx`:** `npm install github:tekneenes/echoDOM#v1.8.0` sonrası `<EchoDOMProvider lang="tr" />` bileşeni ile App Router (`'use client'`) ve React uygulamalarında yaşam döngüsünü (`init` / `configure` / `destroy`) yönetir.
 
 ---
 

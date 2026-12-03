@@ -152,7 +152,7 @@ const EchoDOM = require('echodom');</code></pre>
 
       <section id="modes" class="docs-card">
         <h2 data-i18n="hModes">5. Mode Control (<code>setModes</code> / <code>getModes</code>)</h2>
-        <p data-i18n="pModes">Available mode keys: viewport, hover, focus, forms, keyboard, observe, pronunciation, widget, highlight, scroll.</p>
+        <p data-i18n="pModes">Available mode keys: viewport, hover, focus, forms, keyboard, observe, pronunciation, widget, highlight, scroll, zoom.</p>
         <pre class="code-block"><code>// Enable only selected modes, disable all others
 EchoDOM.setModes(['viewport', 'forms']);
 
@@ -188,6 +188,7 @@ console.log(EchoDOM.getModes());</code></pre>
               <tr><td><code>nextHeading()</code> / <code>prevHeading()</code></td><td data-i18n="mHead">Jumps to next / previous heading (h1–h6)</td></tr>
               <tr><td><code>speak(textOrEl, opts?)</code></td><td data-i18n="mSpeak">Speaks custom text or a DOM element once</td></tr>
               <tr><td><code>setRate(rate, announce?)</code> / <code>setPitch(pitch)</code></td><td data-i18n="mRate">Adjusts speed (0.5–2.0) and pitch</td></tr>
+              <tr><td><code>setTextScale(scale)</code></td><td>Scales page text between <code>1.0</code> and <code>1.5</code> (A+ / A- zoom)</td></tr>
               <tr><td><code>setVoice(nameOrLang)</code> / <code>nextVoice()</code> / <code>getVoices()</code></td><td data-i18n="mVoice">Selects, cycles, or lists voices</td></tr>
               <tr><td><code>setPronunciations(map)</code></td><td data-i18n="mPron">Adds custom pronunciation rules</td></tr>
               <tr><td><code>getState()</code></td><td data-i18n="mState">Returns current state snapshot</td></tr>
@@ -209,7 +210,7 @@ console.log(EchoDOM.getModes());</code></pre>
 
       <section id="events" class="docs-card">
         <h2 data-i18n="hEvents">8. Events &amp; IDE Autocomplete</h2>
-        <p data-i18n="pEvents">Available events: unlocked, activated, deactivated, start, pause, resume, stop, end, viewportDone, change, scanned, voiceChanged, langChanged, error.</p>
+        <p data-i18n="pEvents">Available events: unlocked, activated, deactivated, start, pause, resume, stop, end, viewportDone, change, scanned, voiceChanged, langChanged, zoomChanged, audit, error.</p>
         <pre class="code-block"><code>EchoDOM.on('change', (data) =&gt; {
   console.log(data.index, data.type, data.text);
 });
@@ -218,6 +219,15 @@ EchoDOM.on('error', (err) =&gt; {
   console.warn(err.error, err.message);
 });</code></pre>
         <p style="margin-top:12px" data-i18n="pIntelli">TypeScript definitions (echodom.d.ts) and VS Code HTML autocomplete data (vscode.html-data.json) are included.</p>
+      </section>
+
+      <section id="integrations" class="docs-card">
+        <h2>10. Integrations (WordPress, React/Next.js &amp; Chrome Extension)</h2>
+        <ul>
+          <li><strong>Chrome Extension (MV3):</strong> Load <code>integrations/chrome-extension/</code> via <code>chrome://extensions</code> (Developer Mode → Load unpacked) to enable EchoDOM automatically on any website that does not already include it.</li>
+          <li><strong>WordPress Plugin:</strong> Upload <code>integrations/echodom-wp.php</code> as a plugin to enqueue <code>echodom.min.js@v1.8.0</code> with automatic WP locale detection.</li>
+          <li><strong>React / Next.js:</strong> Install via <code>npm install github:tekneenes/echoDOM#v1.8.0</code> and render <code>&lt;EchoDOMProvider lang="en" /&gt;</code> from <code>integrations/EchoDOM.tsx</code>.</li>
+        </ul>
       </section>
 
       <section id="license" class="docs-card">
