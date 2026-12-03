@@ -27,8 +27,8 @@ npm install echodom
 - **Ekran Odaklı Akıllı Okuma (`playVisible`):** Tüm siteyi baştan sona körü körüne okumak yerine yalnızca o an ekranda görünen öğeleri okur.
 - **Kaydırdıkça Devam Etme:** Sayfa aşağı kaydırıldıkça daha önce okunmuş öğeleri atlar, yalnızca ekrana yeni giren öğeleri otomatik olarak seslendirir.
 - **Pasif Başlangıç & Aktivasyon Kapısı:** Normal ziyaretçileri rahatsız etmemek için pasif başlar; `Alt + R`, ardışık `2x Tab`, `🔊 Dinle` veya `data-echodom-toggle` ile aktifleşir.
-- **İki Aşamalı Erişilebilir Form Rehberi (`Tab`):** Aktif modda formlarda ilk `Tab` alanın etiketini okur (*"E-posta Adresi"*), bir sonraki `Tab` kutunun içine odaklanıp 10 dilde nasıl doldurulacağını söyler (*"E-posta Adresi kutusuna yazabilirsiniz"*). Şifre, açılır liste (`select`), onay kutusu (`checkbox`) ve radyo butonlarının durumlarını sesli bildirir.
-- **10 Dilde Tam Arayüz, Tür Anonsu & Telaffuz Düzeltici:** `tr`, `en`, `de`, `fr`, `es`, `it`, `pt`, `ru`, `ar`, `nl` dillerinde tüm arayüz metinlerini, *"Başlık / Bağlantı / Düğme"* ön eklerini, matematik sembollerini (`=`, `<`, `>`, `<=`, `>=`, `%`, `°C`, `₺`, `€`, `$` vb.) ve kısaltmaları doğal dile çevirir.
+- **İki Aşamalı Erişilebilir Form Rehberi (`Tab`):** Aktif modda formlarda ilk `Tab` alanın etiketini okur (*"E-posta Adresi"*), bir sonraki `Tab` kutunun içine odaklanıp 48 dilde nasıl doldurulacağını söyler (*"E-posta Adresi kutusuna yazabilirsiniz"*). Şifre, açılır liste (`select`), onay kutusu (`checkbox`) ve radyo butonlarının durumlarını sesli bildirir.
+- **48 Dilde Tam Arayüz, Tür Anonsu & Telaffuz Düzeltici:** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Rusça, Arapça, Felemenkçe, Japonca, Korece, Çince, Hintçe ve daha fazlası dahil 48 dilde tüm arayüz metinlerini, *"Başlık / Bağlantı / Düğme"* ön eklerini, matematik sembollerini (`=`, `<`, `>`, `<=`, `>=`, `%`, `°C`, `₺`, `€`, `$` vb.) ve kısaltmaları doğal dile çevirir.
 - **URL ve E-posta Koruması:** Linklerin içindeki `?id=5&lang=tr` gibi parametreleri matematiksel sembol sanıp bozmaz; temiz alan adı ve e-posta okunuşu sağlar.
 - **Sekme Kapatma & Arka Plan Koruması:** Sayfa kapatıldığında (`pagehide` / `beforeunload`) "hayalet ses" kalmasını önler; başka sekmeye geçildiğinde (`visibilitychange`) otomatik duraklatır.
 - **Tarayıcı Çevirisi & Satır İçi Dil Geçişi:** Tarayıcı çevirisiyle `<html lang="...">` değiştiğinde dili, sesi ve sözlüğü otomatik günceller. `<p lang="en">` gibi blokları kendi dilinde okur.
@@ -126,7 +126,7 @@ Canlı destek veya sepet ikonlarıyla çakışmaması için köşe boşlukların
 | `data-focus-to-read` | `true` | `Tab` ile odaklanınca okuma |
 | `data-hover-delay` | `300` | Hover okuma gecikmesi (ms) |
 | `data-auto-observe` | `true` | Dinamik DOM değişikliklerini otomatik tarama |
-| `data-smart-pronunciation` | `true` | 10 dilli sembol/kısaltma telaffuz düzeltici |
+| `data-smart-pronunciation` | `true` | 48 dilli sembol/kısaltma telaffuz düzeltici |
 | `data-announce-types` | `true` | *"Başlık:"*, *"Bağlantı:"*, *"Düğme:"* ön eklerini okur |
 | `data-auto-scroll` | `true` | Okunan öğeye otomatik kaydırma |
 | `data-highlight` | `true` | Okunan öğeyi görsel olarak vurgular |
