@@ -3,6 +3,7 @@
 
   const SITE_I18N = {
     tr: {
+      compareLabel: 'Site Sürümlerini Karşılaştır:',
       navFeatures: 'Özellikler',
       navShowcase: 'Canlı Vitrin',
       navDemo: 'Canlı Demo',
@@ -17,6 +18,7 @@
       copied: 'Kopyalandı ✓',
     },
     en: {
+      compareLabel: 'Compare Website Versions:',
       navFeatures: 'Features',
       navShowcase: 'Live Showcase',
       navDemo: 'Live Demo',
@@ -31,6 +33,7 @@
       copied: 'Copied ✓',
     },
     de: {
+      compareLabel: 'Website-Versionen vergleichen:',
       navFeatures: 'Funktionen',
       navShowcase: 'Live-Vorschau',
       navDemo: 'Live-Demo',

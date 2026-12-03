@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoDOM.js (V2) — Editorial &amp; Animated Experience</title>
+  <meta name="description" content="EchoDOM.js V2: Animated interactive showcase for the zero-dependency, 10-language, viewport-first web accessibility library." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232152D9'/%3E%3Ccircle cx='20' cy='32' r='7' fill='%23fff'/%3E%3Cpath d='M32 21a15 15 0 0 1 0 22' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M41 13a26 26 0 0 1 0 38' fill='none' stroke='%2393c5fd' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('echodom-v2-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --paper: #F5F2EB;
+      --paper-elevated: #FAF8F3;
+      --surface: #FFFFFF;
+      --ink: #171B26;
+      --ink-muted: #535A6B;
+      --cobalt: #2152D9;
+      --cobalt-hover: #1942B3;
+      --cobalt-soft: rgba(33, 82, 217, 0.10);
+      --border: rgba(23, 27, 38, 0.10);
+      --code-bg: #111319;
+      --code-fg: #F3F4F8;
+      --shadow: 0 20px 50px -15px rgba(23, 27, 38, 0.12);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Fraunces", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    html.dark {
+      --paper: #111319;
+      --paper-elevated: #181C24;
+      --surface: #1D212B;
+      --ink: #F3F4F8;
+      --ink-muted: #9BA3B5;
+      --cobalt: #5C88FF;
+      --cobalt-hover: #7AA0FF;
+      --cobalt-soft: rgba(92, 136, 255, 0.14);
+      --border: rgba(243, 244, 248, 0.10);
+      --code-bg: #0A0C10;
+      --code-fg: #F3F4F8;
+      --shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+      transition: background-color 200ms ease, color 200ms ease;
+      overflow-x: hidden;
+    }
+
+    .dot-grid {
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Comparison Switcher Banner */
+    .compare-bar {
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.84rem;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    html.dark .compare-bar {
+      background: #1D212B;
+      color: #F3F4F8;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-pills {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .compare-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
+      transition: background 150ms ease;
+    }
+    .compare-pill.active {
+      background: var(--cobalt);
+      color: #ffffff;
+    }
+
+    /* Header */
+    header.v2-header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--paper) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      gap: 12px;
+    }
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+    .logo-svg { width: 36px; height: 36px; flex-shrink: 0; }
+    .logo-wave-1, .logo-wave-2 {
+      transform-origin: 20px 32px;
+      animation: echoWave 2.8s ease-in-out infinite;
+    }
+    .logo-wave-2 { animation-delay: 0.45s; }
+    @keyframes echoWave {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    nav.top-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    nav.top-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+    nav.top-links a:hover { color: var(--ink); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn, .lang-select {
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-menu-btn { display: none; }
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 20px 20px;
+      background: var(--paper-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    @media (max-width: 860px) {
+      nav.top-links { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-listen-text { display: none; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn.primary {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+    .btn.primary:hover { background: var(--cobalt-hover); }
+    .btn.sm { min-height: 38px; padding: 0 14px; font-size: 0.86rem; }
+
+    /* Hero Editorial */
+    .hero-v2 {
+      padding: clamp(44px, 6vw, 76px) 0 40px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      font-weight: 700;
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+    }
+    .hero-v2 h1 {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin: 0 auto 18px;
+      max-width: 860px;
+    }
+    .hero-v2 h1 em {
+      font-style: italic;
+      color: var(--cobalt);
+    }
+    .hero-v2 p.lead {
+      font-size: clamp(1.02rem, 2vw, 1.18rem);
+      color: var(--ink-muted);
+      max-width: 660px;
+      margin: 0 auto 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    /* Animated Video-Like Stage */
+    .stage-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--paper-elevated);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      text-align: left;
+    }
+    .stage-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chrome-dots {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .chrome-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .chrome-dots span:first-child { background: #ef4444; }
+    .chrome-dots span:nth-child(2) { background: #f59e0b; }
+    .chrome-dots span:nth-child(3) { background: #10b981; }
+
+    .scene-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .scene-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .scene-tab.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    .stage-progress {
+      height: 3px;
+      background: var(--border);
+      width: 100%;
+    }
+    .stage-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--cobalt);
+      transition: width 120ms linear;
+    }
+
+    .stage-viewport {
+      padding: clamp(20px, 4vw, 36px);
+      min-height: 310px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+      position: relative;
+    }
+    @media (max-width: 760px) {
+      .stage-viewport {
+        grid-template-columns: 1fr;
+        min-height: 360px;
+      }
+    }
+
+    .sim-page {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sim-block {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      transition: all 260ms ease;
+      font-size: 0.92rem;
+    }
+    .sim-block.sim-h { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 600; }
+    .sim-block.highlighted {
+      border-color: var(--cobalt);
+      background: var(--cobalt-soft);
+      transform: translateX(4px);
+    }
+    .sim-key-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sim-kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--paper-elevated);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 2px 0 var(--border);
+      animation: keyTap 2.4s ease-in-out infinite;
+    }
+    @keyframes keyTap {
+      0%, 70%, 100% { transform: translateY(0); }
+      35% { transform: translateY(2px); box-shadow: none; background: var(--cobalt-soft); color: var(--cobalt); }
+    }
+
+    .sim-audio-card {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 28px;
+    }
+    .eq-bars span {
+      width: 5px;
+      border-radius: 999px;
+      background: var(--cobalt);
+      animation: eqDance 0.9s ease-in-out infinite alternate;
+    }
+    .eq-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.45s; }
+    .eq-bars span:nth-child(5) { animation-delay: 0.2s; }
+    .eq-bars.paused span { animation-play-state: paused; height: 6px !important; }
+    @keyframes eqDance {
+      0% { height: 6px; opacity: 0.5; }
+      100% { height: 26px; opacity: 1; }
+    }
+
+    .sim-caption {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #93c5fd;
+      min-height: 46px;
+    }
+
+    /* Scroll Reveal Bento */
+    section.block { padding: clamp(44px, 6vw, 76px) 0; }
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 36px;
+    }
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .section-head p { color: var(--ink-muted); margin: 0; }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+    .bento-card {
+      grid-column: span 4;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 500ms ease, transform 500ms ease;
+    }
+    .bento-card.wide { grid-column: span 6; }
+    .bento-card.revealed { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .bento-card, .bento-card.wide { grid-column: span 6; }
+    }
+    @media (max-width: 620px) {
+      .bento-card, .bento-card.wide { grid-column: span 12; }
+    }
+    .bento-card h3 { margin: 10px 0 8px; font-size: 1.12rem; }
+    .bento-card p { margin: 0; color: var(--ink-muted); font-size: 0.94rem; }
+
+    /* Code Strip */
+    .snippet-box {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .snippet-box code {
+      font-family: var(--font-mono);
+      font-size: clamp(0.75rem, 1.7vw, 0.88rem);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    details.faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item[open] .chev { transform: rotate(180deg); }
+    .chev { transition: transform 180ms ease; }
+    details.faq-item p { margin: 12px 0 0; color: var(--ink-muted); font-size: 0.95rem; }
+
+    /* Footer */
+    footer.v2-footer {
+      border-top: 1px solid var(--border);
+      padding: 44px 0 96px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, var(--ink), var(--cobalt), var(--ink));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: wordmarkFlow 6s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes wordmarkFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    footer.v2-footer a { color: var(--cobalt); text-decoration: none; font-weight: 600; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-wave-1, .logo-wave-2, .sim-kbd, .eq-bars span, .wordmark { animation: none !important; }
+      .bento-card { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+
+  <script src="./echodom.min.js" defer></script>
+</head>
+<body class="dot-grid">
+  <div class="compare-bar" data-echodom-ignore>
+    <span data-v2="compareLabel">Compare Website Versions:</span>
+    <div class="compare-pills">
+      <a href="./index.html" class="compare-pill">V1 · Classic</a>
+      <a href="./v2.html" class="compare-pill active">V2 · Editorial &amp; Animated</a>
+    </div>
+  </div>
+
+  <header class="v2-header">
+    <div class="container nav-inner">
+      <a href="./v2.html" class="logo-wrap" aria-label="EchoDOM V2">
+        <svg class="logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#2152D9" />
+          <circle cx="20" cy="32" r="7" fill="#ffffff" />
+          <path class="logo-wave-1" d="M32 21a15 15 0 0 1 0 22" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+          <path class="logo-wave-2" d="M41 13a26 26 0 0 1 0 38" fill="none" stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+        <span>EchoDOM<span style="color:var(--cobalt)">.js</span></span>
+      </a>
+
+      <nav class="top-links" aria-label="Main Navigation">
+        <a href="#walkthrough" data-v2="navWalk">Walkthrough</a>
+        <a href="#bento" data-v2="navFeat">Features</a>
+        <a href="./demo.html" data-v2="navDemo">Live Demo</a>
+        <a href="./docs.html" data-v2="navDocs">Docs</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="v2-lang" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="tr">TR</option>
+          <option value="de">DE</option>
+        </select>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme">🌙</button>
+        <button type="button" class="btn primary sm" data-echodom-toggle>
+          <span aria-hidden="true">🔊</span>
+          <span class="nav-listen-text" data-v2="navListen">Listen</span>
+        </button>
+        <button type="button" id="v2-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+    <div id="v2-drawer" class="mobile-drawer" data-echodom-ignore>
+      <a href="#walkthrough" data-v2="navWalk">Walkthrough</a>
+      <a href="#bento" data-v2="navFeat">Features</a>
+      <a href="./demo.html" data-v2="navDemo">Live Demo</a>
+      <a href="./docs.html" data-v2="navDocs">Docs</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-v2 container">
+      <div class="eyebrow" data-v2="eyebrow">v1.6.0 · Zero Dependencies · 10 Languages · CC BY 4.0</div>
+      <h1 data-v2-html="heroTitle">Every website deserves a <em>voice</em>.</h1>
+      <p class="lead" data-v2="heroLead">
+        Drop in one script tag. Visitors hear headings, paragraphs, forms, and tables spoken naturally by their own device — no servers, no fees, no disturbance for sighted users.
+      </p>
+
+      <div class="hero-actions" data-echodom-ignore>
+        <button type="button" class="btn primary" data-echodom-toggle data-v2="ctaListen">
+          🔊 Listen to This Page (Alt + R)
+        </button>
+        <a href="./docs.html" class="btn" data-v2="ctaDocs">Read Documentation</a>
+        <a href="./demo.html" class="btn" data-v2="ctaDemo">Interactive Lab</a>
+      </div>
+
+      <!-- Animated Video-Like Interactive Walkthrough -->
+      <div id="walkthrough" class="stage-shell" data-echodom-ignore>
+        <div class="stage-chrome">
+          <div class="chrome-dots"><span></span><span></span><span></span></div>
+          <div class="scene-tabs" id="scene-tabs">
+            <button type="button" class="scene-tab active" data-scene="0" data-v2="s1Tab">1. Safe Activation</button>
+            <button type="button" class="scene-tab" data-scene="1" data-v2="s2Tab">2. Viewport &amp; Scroll</button>
+            <button type="button" class="scene-tab" data-scene="2" data-v2="s3Tab">3. 10-Lang Symbols</button>
+            <button type="button" class="scene-tab" data-scene="3" data-v2="s4Tab">4. Form &amp; Table</button>
+          </div>
+          <button type="button" id="stage-play-btn" class="btn sm">⏸ Pause</button>
+        </div>
+        <div class="stage-progress"><div id="stage-progress-fill" class="stage-progress-fill"></div></div>
+
+        <div class="stage-viewport">
+          <div class="sim-page" id="sim-page"></div>
+          <div class="sim-audio-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:0.88rem;letter-spacing:0.04em;text-transform:uppercase;opacity:0.8;" data-v2="simEngine">Native Speech Output</strong>
+              <div id="eq-bars" class="eq-bars">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div id="sim-caption" class="sim-caption"></div>
+            <div style="font-size:0.78rem;opacity:0.7;" id="sim-meta"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="snippet-box" style="margin-top:28px;" data-echodom-ignore>
+        <code id="v2-cdn">&lt;script src="https://cdn.jsdelivr.net/gh/tekneenes/echoDOM@main/echodom.min.js" defer&gt;&lt;/script&gt;</code>
+        <button type="button" class="copy-btn" onclick="copyV2(this)">Copy</button>
+      </div>
+    </section>
+
+    <section id="bento" class="block container">
+      <div class="section-head">
+        <h2 data-v2="bentoTitle">Designed for real people, built for developers.</h2>
+        <p data-v2="bentoSub">Every detail is crafted around screen-reader ergonomics, mobile safety, and zero-config DX.</p>
+      </div>
+
+      <div class="bento">
+        <article class="bento-card wide">
+          <span aria-hidden="true" style="font-size:1.6rem;">👁️</span>
+          <h3 data-v2="b1Title">Viewport-First + Scroll-to-Continue</h3>
+          <p data-v2="b1Desc">Instead of overwhelming visitors with an entire 2,000-word article, EchoDOM reads only what is currently visible on screen. Scrolling down automatically continues with newly revealed unread paragraphs.</p>
+        </article>
+        <article class="bento-card wide">
+          <span aria-hidden="true" style="font-size:1.6rem;">🛡️</span>
+          <h3 data-v2="b2Title">Passive Gate for Sighted Users</h3>
+          <p data-v2="b2Desc">Regular users never trigger accidental speech on keystrokes or taps. EchoDOM wakes up only on Alt + R, 2x Tab, or tapping Listen — and shows a clear Esc: Close hint.</p>
+        </article>
+        <article class="bento-card">
+          <span aria-hidden="true" style="font-size:1.6rem;">🌍</span>
+          <h3 data-v2="b3Title">10-Language Normalizer</h3>
+          <p data-v2="b3Desc">Speaks math, currencies, and abbreviations naturally in 10 languages while protecting URLs and emails.</p>
+        </article>
+        <article class="bento-card">
+          <span aria-hidden="true" style="font-size:1.6rem;">📝</span>
+          <h3 data-v2="b4Title">2-Step Form &amp; Table Context</h3>
+          <p data-v2="b4Desc">Tab announces form labels then typing prompts; table cells include their column header.</p>
+        </article>
+        <article class="bento-card">
+          <span aria-hidden="true" style="font-size:1.6rem;">🎛️</span>
+          <h3 data-v2="b5Title">Granular setModes() Control</h3>
+          <p data-v2="b5Desc">Enable all modes by default, or restrict to specific ones like ['viewport', 'forms'] in one call.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block container">
+      <div class="section-head">
+        <h2 data-v2="faqTitle">Quick Answers</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary><span data-v2="q1">Does it require any paid API key or backend?</span><span class="chev">▾</span></summary>
+          <p data-v2="a1">No. EchoDOM runs 100% in the browser using the visitor's native OS/browser Web Speech API.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span data-v2="q2">What happens on mobile (iOS &amp; Android)?</span><span class="chev">▾</span></summary>
+          <p data-v2="a2">Touch devices block fake hover events, use 44x44px+ safe-area buttons, and start reading immediately on a single tap of the Listen button.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span data-v2="q3">What is the license requirement?</span><span class="chev">▾</span></summary>
+          <p data-v2="a3">EchoDOM.js is licensed under CC BY 4.0 — free for personal and commercial sites with a visible attribution link (e.g. in your footer).</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="v2-footer">
+    <div class="container">
+      <div class="wordmark">EchoDOM.js</div>
+      <p style="margin:0 0 10px;" data-v2="footerAttr">Free to use with visible attribution (CC BY 4.0).</p>
+      <div>
+        <a href="./index.html">V1 Classic</a> ·
+        <a href="./demo.html" data-v2="navDemo">Live Demo</a> ·
+        <a href="./docs.html" data-v2="navDocs">Docs</a> ·
+        <a href="https://github.com/tekneenes/echoDOM" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const V2_I18N = {
+      en: {
+        compareLabel: 'Compare Website Versions:',
+        navWalk: 'Walkthrough', navFeat: 'Features', navDemo: 'Live Demo', navDocs: 'Docs', navListen: 'Listen',
+        eyebrow: 'v1.6.0 · Zero Dependencies · 10 Languages · CC BY 4.0',
+        heroTitle: 'Every website deserves a <em>voice</em>.',
+        heroLead: 'Drop in one script tag. Visitors hear headings, paragraphs, forms, and tables spoken naturally by their own device — no servers, no fees, no disturbance for sighted users.',
+        ctaListen: '🔊 Listen to This Page (Alt + R)', ctaDocs: 'Read Documentation', ctaDemo: 'Interactive Lab',
+        s1Tab: '1. Safe Activation', s2Tab: '2. Viewport & Scroll', s3Tab: '3. 10-Lang Symbols', s4Tab: '4. Form & Table',
+        simEngine: 'Native Speech Output',
+        bentoTitle: 'Designed for real people, built for developers.',
+        bentoSub: 'Every detail is crafted around screen-reader ergonomics, mobile safety, and zero-config DX.',
+        b1Title: 'Viewport-First + Scroll-to-Continue',
+        b1Desc: 'Instead of overwhelming visitors with an entire 2,000-word article, EchoDOM reads only what is currently visible on screen. Scrolling down automatically continues with newly revealed unread paragraphs.',
+        b2Title: 'Passive Gate for Sighted Users',
+        b2Desc: 'Regular users never trigger accidental speech on keystrokes or taps. EchoDOM wakes up only on Alt + R, 2x Tab, or tapping Listen — and shows a clear Esc: Close hint.',
+        b3Title: '10-Language Normalizer', b3Desc: 'Speaks math, currencies, and abbreviations naturally in 10 languages while protecting URLs and emails.',
+        b4Title: '2-Step Form & Table Context', b4Desc: 'Tab announces form labels then typing prompts; table cells include their column header.',
+        b5Title: 'Granular setModes() Control', b5Desc: 'Enable all modes by default, or restrict to specific ones like ["viewport", "forms"] in one call.',
+        faqTitle: 'Quick Answers',
+        q1: 'Does it require any paid API key or backend?', a1: 'No. EchoDOM runs 100% in the browser using the visitor\'s native OS/browser Web Speech API.',
+        q2: 'What happens on mobile (iOS & Android)?', a2: 'Touch devices block fake hover events, use 44x44px+ safe-area buttons, and start reading immediately on a single tap of the Listen button.',
+        q3: 'What is the license requirement?', a3: 'EchoDOM.js is licensed under CC BY 4.0 — free for personal and commercial sites with a visible attribution link (e.g. in your footer).',
+        footerAttr: 'Free to use with visible attribution (CC BY 4.0).',
+      },
+      tr: {
+        compareLabel: 'Site Sürümlerini Karşılaştır:',
+        navWalk: 'Canlı Tur', navFeat: 'Özellikler', navDemo: 'Canlı Demo', navDocs: 'Dokümanlar', navListen: 'Dinle',
+        eyebrow: 'v1.6.0 · Sıfır Bağımlılık · 10 Dil · CC BY 4.0',
+        heroTitle: 'Her web sitesi bir <em>sesi</em> hak eder.',
+        heroLead: 'Tek satır script ekleyin. Ziyaretçiler başlıkları, paragrafları, formları ve tabloları kendi cihazının ses motoruyla dinlesin — sunucusuz, ücretsiz, normal kullanıcıyı rahatsız etmeden.',
+        ctaListen: '🔊 Bu Sayfayı Dinle (Alt + R)', ctaDocs: 'Dokümantasyonu Oku', ctaDemo: 'Test Laboratuvarı',
+        s1Tab: '1. Güvenli Açılış', s2Tab: '2. Ekran & Kaydırma', s3Tab: '3. 10 Dil Sembol', s4Tab: '4. Form & Tablo',
+        simEngine: 'Cihaz Ses Çıkışı',
+        bentoTitle: 'Gerçek insanlar için tasarlandı, geliştiriciler için üretildi.',
+        bentoSub: 'Her detay ekran okuyucu ergonomisi, mobil güvenlik ve sıfır kurulum kolaylığı için düşünüldü.',
+        b1Title: 'Ekran Odaklı + Kaydırdıkça Devam',
+        b1Desc: 'Tüm siteyi baştan sona okumak yerine sadece ekranda görünenleri okur. Aşağı kaydırdıkça okunmamış yeni paragrafları otomatik devam ettirir.',
+        b2Title: 'Normal Kullanıcı İçin Pasif Kapı',
+        b2Desc: 'Yanlışlıkla basılan tuşlar sesi başlatmaz. Yalnızca Alt + R, ardışık 2x Tab veya Dinle butonuyla açılır ve Esc: Kapat ipucu gösterir.',
+        b3Title: '10 Dilde Telaffuz Düzeltici', b3Desc: 'Matematik, para birimi ve kısaltmaları 10 dilde doğal okur; URL ve e-postaları korur.',
+        b4Title: '2 Aşamalı Form & Tablo Rehberi', b4Desc: 'Tab önce etiketi sonra yazma yönlendirmesini okur; tablo hücreleri sütun başlığıyla okunur.',
+        b5Title: 'setModes() ile Tam Kontrol', b5Desc: 'Varsayılan olarak tüm modlar aktiftir; tek satırda ["viewport", "forms"] ile sınırlandırılabilir.',
+        faqTitle: 'Sık Sorulan Sorular',
+        q1: 'Ücretli bir API anahtarı veya sunucu gerekiyor mu?', a1: 'Hayır. EchoDOM %100 tarayıcı içinde, ziyaretçinin cihazındaki yerleşik Web Speech API ile çalışır.',
+        q2: 'Mobilde (iOS & Android) nasıl çalışır?', a2: 'Sahte hover olaylarını engeller, çentik dostu büyük butonlar sunar ve Dinle butonuna tek dokunuşla başlar.',
+        q3: 'Lisans şartı nedir?', a3: 'EchoDOM.js CC BY 4.0 lisanslıdır; sitenin görünür bir yerinde (ör. alt bilgi) atıf vererek kişisel ve ticari projelerde ücretsiz kullanabilirsiniz.',
+        footerAttr: 'Görünür atıf ile ücretsiz kullanılabilir (CC BY 4.0).',
+      },
+      de: {
+        compareLabel: 'Website-Versionen vergleichen:',
+        navWalk: 'Rundgang', navFeat: 'Funktionen', navDemo: 'Live-Demo', navDocs: 'Doku', navListen: 'Anhören',
+        eyebrow: 'v1.6.0 · Keine Abhängigkeiten · 10 Sprachen · CC BY 4.0',
+        heroTitle: 'Jede Website verdient eine <em>Stimme</em>.',
+        heroLead: 'Ein Script-Tag genügt. Besucher hören Überschriften, Texte, Formulare und Tabellen direkt über die Sprachausgabe ihres Geräts — ohne Server oder Gebühren.',
+        ctaListen: '🔊 Seite anhören (Alt + R)', ctaDocs: 'Dokumentation', ctaDemo: 'Interaktives Labor',
+        s1Tab: '1. Sicherer Start', s2Tab: '2. Viewport & Scroll', s3Tab: '3. 10-Sprachen', s4Tab: '4. Formular & Tabelle',
+        simEngine: 'Geräte-Sprachausgabe',
+        bentoTitle: 'Für echte Menschen entworfen, für Entwickler gebaut.',
+        bentoSub: 'Jedes Detail ist auf Screenreader-Ergonomie und mobile Sicherheit ausgelegt.',
+        b1Title: 'Viewport-First + Weiterlesen beim Scrollen',
+        b1Desc: 'Liest nur den sichtbaren Bereich vor und setzt beim Herunterscrollen automatisch mit neuen Inhalten fort.',
+        b2Title: 'Passiv-Schutz für reguläre Besucher',
+        b2Desc: 'Aktiviert sich nur über Alt + R, 2x Tab oder den Anhören-Button — inklusive Esc-Hinweis.',
+        b3Title: '10-Sprachen-Normalisierer', b3Desc: 'Spricht Symbole und Abkürzungen in 10 Sprachen natürlich aus und schützt URLs.',
+        b4Title: '2-Stufen Formular- & Tabellenhilfe', b4Desc: 'Tab liest erst das Label, dann das Eingabefeld; Tabellenzellen nennen ihre Spaltenüberschrift.',
+        b5Title: 'Granulare setModes()-Steuerung', b5Desc: 'Alle Modi standardmäßig aktiv oder gezielt über ["viewport", "forms"] einschränkbar.',
+        faqTitle: 'Häufige Fragen',
+        q1: 'Wird ein kostenpflichtiger API-Key benötigt?', a1: 'Nein. EchoDOM läuft zu 100 % im Browser über die native Web Speech API.',
+        q2: 'Wie verhält es sich auf Mobilgeräten?', a2: 'Touch-Geräte blockieren falsche Hover-Events und starten direkt beim Tippen auf Anhören.',
+        q3: 'Welche Lizenz gilt?', a3: 'CC BY 4.0 — kostenlos nutzbar bei sichtbarer Namensnennung auf der Website.',
+        footerAttr: 'Kostenlos nutzbar mit sichtbarer Namensnennung (CC BY 4.0).',
+      },
+    };
+
+    const SCENES = [
+      {
+        html: `<div class="sim-key-row"><span class="sim-kbd">Alt + R</span><span>or</span><span class="sim-kbd">Tab × 2</span></div>
+               <div class="sim-block highlighted">EchoDOM Passive Gate unlocked! Sighted users are never interrupted accidentally.</div>`,
+        caption: '"Read aloud active. Press R to read the screen, or Tab to navigate links and forms."',
+        meta: 'Mode: Passive -> Active · Esc to close',
+      },
+      {
+        html: `<div class="sim-block sim-h highlighted">Heading: Modern Web Accessibility</div>
+               <div class="sim-block">Paragraph 2 (scrolled into view — reads automatically, skips already read)</div>`,
+        caption: '"Heading: Modern Web Accessibility... (scrolling reveals new unread items)"',
+        meta: 'Mode: playVisible() · Viewport-aware',
+      },
+      {
+        html: `<div class="sim-block highlighted">Price: 10 &lt; 20, 25°C, 50% off · https://echodom.dev/?id=5&amp;lang=en</div>`,
+        caption: '"Price: 10 less than 20, 25 degrees Celsius, 50 percent off, echodom.dev"',
+        meta: '10-Lang Normalizer · URL & Email Protected',
+      },
+      {
+        html: `<div class="sim-block">1st Tab: <strong>Email Address</strong></div>
+               <div class="sim-block highlighted">2nd Tab: [ input type="email" ]</div>`,
+        caption: '"Email Address text box, you can type now"',
+        meta: '2-Step Form & Table Column Guidance',
+      },
+    ];
+
+    let activeScene = 0;
+    let stagePaused = false;
+    let progress = 0;
+
+    function renderScene(idx) {
+      activeScene = idx;
+      progress = 0;
+      const s = SCENES[idx];
+      document.getElementById('sim-page').innerHTML = s.html;
+      document.getElementById('sim-caption').textContent = s.caption;
+      document.getElementById('sim-meta').textContent = s.meta;
+      document.querySelectorAll('.scene-tab').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+      document.getElementById('stage-progress-fill').style.width = '0%';
+    }
+
+    function applyV2Lang(lang) {
+      const code = V2_I18N[lang] ? lang : 'en';
+      document.documentElement.lang = code;
+      try { localStorage.setItem('echodom_site_lang', code); } catch (_) {}
+      const d = V2_I18N[code];
+      document.querySelectorAll('[data-v2]').forEach((el) => {
+        const k = el.getAttribute('data-v2');
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-v2-html]').forEach((el) => {
+        const k = el.getAttribute('data-v2-html');
+        if (d[k]) el.innerHTML = d[k];
+      });
+      const sel = document.getElementById('v2-lang');
+      if (sel) sel.value = code;
+    }
+
+    function copyV2(btn) {
+      const text = document.getElementById('v2-cdn').textContent.trim();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = '✓';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderScene(0);
+
+      document.querySelectorAll('.scene-tab').forEach((btn) => {
+        btn.addEventListener('click', () => renderScene(Number(btn.dataset.scene)));
+      });
+
+      const playBtn = document.getElementById('stage-play-btn');
+      const eq = document.getElementById('eq-bars');
+      playBtn.addEventListener('click', () => {
+        stagePaused = !stagePaused;
+        playBtn.textContent = stagePaused ? '▶ Play' : '⏸ Pause';
+        eq.classList.toggle('paused', stagePaused);
+      });
+
+      window.setInterval(() => {
+        if (stagePaused) return;
+        progress += 2.5;
+        if (progress >= 100) {
+          renderScene((activeScene + 1) % SCENES.length);
+        } else {
+          document.getElementById('stage-progress-fill').style.width = progress + '%';
+        }
+      }, 100);
+
+      // Scroll reveal for Bento cards
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('revealed');
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.bento-card').forEach((c) => io.observe(c));
+      } else {
+        document.querySelectorAll('.bento-card').forEach((c) => c.classList.add('revealed'));
+      }
+
+      // Theme toggle
+      const themeBtn = document.getElementById('theme-toggle');
+      const syncThemeIcon = () => {
+        themeBtn.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+      };
+      syncThemeIcon();
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('echodom-v2-theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        syncThemeIcon();
+      });
+
+      // Mobile menu
+      const menuBtn = document.getElementById('v2-menu-btn');
+      const drawer = document.getElementById('v2-drawer');
+      menuBtn.addEventListener('click', () => {
+        const open = drawer.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      // Language selector
+      const langSel = document.getElementById('v2-lang');
+      let savedLang = 'en';
+      try { savedLang = localStorage.getItem('echodom_site_lang') || 'en'; } catch (_) {}
+      langSel.addEventListener('change', (e) => applyV2Lang(e.target.value));
+      applyV2Lang(savedLang);
+    });
+  </script>
+</body>
+</html>

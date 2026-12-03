@@ -68,6 +68,38 @@ body {
   padding: 0 20px;
 }
 
+/* Comparison Switcher Banner */
+.compare-bar {
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.84rem;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.compare-pills {
+  display: inline-flex;
+  background: rgba(128, 128, 128, 0.22);
+  padding: 3px;
+  border-radius: 999px;
+  gap: 4px;
+}
+.compare-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.compare-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
 /* Animated Logo */
 .logo-wrap {
   display: inline-flex;
