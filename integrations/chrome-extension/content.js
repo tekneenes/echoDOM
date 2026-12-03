@@ -1,7 +1,13 @@
 (function () {
   'use strict';
 
-  const SUPPORTED_LANGS = ['en', 'tr', 'de', 'fr', 'es', 'ar', 'ru', 'ja', 'zh', 'pt'];
+  const SUPPORTED_LANGS = [
+    'tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'ar', 'nl',
+    'ja', 'ko', 'zh', 'hi', 'bn', 'ur', 'fa', 'he', 'id', 'ms',
+    'vi', 'th', 'pl', 'uk', 'cs', 'sk', 'hu', 'ro', 'bg', 'el',
+    'sv', 'no', 'da', 'fi', 'hr', 'sr', 'sl', 'lt', 'lv', 'et',
+    'ca', 'gl', 'eu', 'af', 'sw', 'ta', 'te', 'az'
+  ];
   const DEFAULT_SETTINGS = {
     enabled: true,
     disabledHosts: [],
@@ -26,7 +32,8 @@
     if (settingLang && settingLang !== 'auto' && SUPPORTED_LANGS.includes(settingLang)) {
       return settingLang;
     }
-    const raw = (document.documentElement.lang || navigator.language || 'en').slice(0, 2).toLowerCase();
+    let raw = (document.documentElement.lang || navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (raw === 'nb' || raw === 'nn') raw = 'no';
     return SUPPORTED_LANGS.includes(raw) ? raw : 'en';
   }
 

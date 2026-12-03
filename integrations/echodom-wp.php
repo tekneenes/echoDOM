@@ -18,8 +18,14 @@ define( 'ECHODOM_WP_VERSION', '1.8.0' );
 add_action( 'wp_enqueue_scripts', function () {
 	$locale   = get_locale();
 	$lang     = substr( $locale, 0, 2 );
-	$supported = array( 'en', 'tr', 'de', 'fr', 'es', 'ar', 'ru', 'ja', 'zh', 'pt' );
-	$ui_lang  = in_array( $lang, $supported, true ) ? $lang : 'en';
+	$supported = array(
+		'tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'ar', 'nl',
+		'ja', 'ko', 'zh', 'hi', 'bn', 'ur', 'fa', 'he', 'id', 'ms',
+		'vi', 'th', 'pl', 'uk', 'cs', 'sk', 'hu', 'ro', 'bg', 'el',
+		'sv', 'no', 'nb', 'nn', 'da', 'fi', 'hr', 'sr', 'sl', 'lt',
+		'lv', 'et', 'ca', 'gl', 'eu', 'af', 'sw', 'ta', 'te', 'az',
+	);
+	$ui_lang  = in_array( $lang, $supported, true ) ? ( in_array( $lang, array( 'nb', 'nn' ), true ) ? 'no' : $lang ) : 'en';
 
 	wp_enqueue_script(
 		'echodom',

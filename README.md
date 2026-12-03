@@ -199,7 +199,7 @@ EchoDOM.setPronunciations({
 - **One-line setup:** `<script src="echodom.min.js" defer></script>` or `npm install echodom`
 - **ES Module & CommonJS:** `import EchoDOM, { playVisible, speak } from 'echodom'`
 - **Safe for sighted users:** Starts in passive mode; activates via `Alt + R`, `2x Tab`, the floating **Listen** button, or `[data-echodom-toggle]`.
-- **10-language support (`tr`, `en`, `de`, `fr`, `es`, `it`, `pt`, `ru`, `ar`, `nl`):** UI labels, element/table-column/form announcements, and smart symbol/abbreviation normalization with URL & email protection.
+- **48-language support (`tr`, `en`, `de`, `fr`, `es`, `it`, `pt`, `ru`, `ar`, `nl`, `ja`, `ko`, `zh`, `hi`, `bn`, `ur`, `fa`, `he`, `id`, `ms`, `vi`, `th`, `pl`, `uk`, `cs`, `sk`, `hu`, `ro`, `bg`, `el`, `sv`, `no`, `da`, `fi`, `hr`, `sr`, `sl`, `lt`, `lv`, `et`, `ca`, `gl`, `eu`, `af`, `sw`, `ta`, `te`, `az`):** UI labels, element/table-column/form announcements, and smart symbol/abbreviation normalization with URL & email protection.
 - **Mobile ready:** Touch devices disable fake `mouseover` triggers, use `44x44px+` touch targets with `safe-area-inset` padding, and hide desktop shortcut hints.
 
 ---

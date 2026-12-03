@@ -302,4 +302,28 @@ const pkg = require('./package.json');
   EchoDOM.destroy();
 }
 
+// 10. 48-language pronunciation & I18N coverage
+{
+  const extraLangs = [
+    ['ja', '50 %', 'パーセント'],
+    ['ko', '50 %', '퍼센트'],
+    ['zh', '50 %', '百分之'],
+    ['hi', '50 %', 'प्रतिशत'],
+    ['pl', '50 %', 'procent'],
+    ['uk', '50 %', 'відсотків'],
+    ['sv', '50 %', 'procent'],
+    ['az', '50 %', 'faiz'],
+  ];
+  for (const [lang, input, expected] of extraLangs) {
+    const EchoDOM = createMockContext(lang);
+    EchoDOM.init({ lang });
+    EchoDOM.speak(input);
+    assert.ok(
+      spokenUtterances[0].text.includes(expected),
+      `Expected ${lang} output "${spokenUtterances[0].text}" to include "${expected}"`
+    );
+    EchoDOM.destroy();
+  }
+}
+
 console.log('✅ Tüm EchoDOM birim testleri başarıyla geçti!');
