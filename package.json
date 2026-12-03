@@ -1,6 +1,6 @@
 {
   "name": "echodom",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Zero-dependency web accessibility & viewport-aware text-to-speech library using native Web Speech API.",
   "main": "echodom.js",
   "module": "echodom.esm.js",

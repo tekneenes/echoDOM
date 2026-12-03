@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax check
+        run: |
+          node --check echodom.js
+          node --check echodom.esm.js
+          node --check site.js
+
+      - name: TypeScript declaration check
+        run: npx -y -p typescript tsc --noEmit --lib es2020,dom echodom.d.ts
+
+      - name: Build minified bundle check
+        run: npx -y esbuild echodom.js --minify --charset=utf8 --outfile=/tmp/echodom.min.js
+
+      - name: Run unit tests
+        run: node test.js

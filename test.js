@@ -39,7 +39,7 @@ function createMockContext(lang = 'tr-TR') {
     currentScript: null,
     hidden: false,
     title: 'EchoDOM Test Sayfası',
-    documentElement: { lang, clientHeight: 800, clientWidth: 1200 },
+    documentElement: { lang, clientHeight: 800, clientWidth: 1200, style: { setProperty: noop, removeProperty: noop } },
     head: { appendChild: noop },
     body: {
       firstChild: null,
@@ -288,6 +288,18 @@ const pkg = require('./package.json');
   assert.strictEqual(spokenUtterances[1].text, 'Machine Learning');
   assert.strictEqual(spokenUtterances[3].lang, 'en-US');
   assert.strictEqual(spokenUtterances[3].text, '10 less than 20');
+}
+
+// 9. Text zoom (A+ / A-) API
+{
+  const EchoDOM = createMockContext('en-US');
+  EchoDOM.init({ lang: 'en' });
+  assert.strictEqual(EchoDOM.getModes().zoom, true);
+  assert.strictEqual(EchoDOM.setTextScale(1.3), 1.3);
+  assert.strictEqual(EchoDOM.getState().textScale, 1.3);
+  assert.strictEqual(EchoDOM.setTextScale(3.0), 1.5);
+  assert.strictEqual(EchoDOM.setTextScale(0.5), 1.0);
+  EchoDOM.destroy();
 }
 
 console.log('✅ Tüm EchoDOM birim testleri başarıyla geçti!');

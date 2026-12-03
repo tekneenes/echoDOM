@@ -10,7 +10,7 @@
  * - Reads visible viewport items (R) including leaf text <div>s, <nav> links, forms & tables.
  * - Full 10-language UI, form/table guidance, and symbol/URL normalizer (tr, en, de, fr, es, it, pt, ru, ar, nl).
  *
- * @version 1.7.1
+ * @version 1.8.0
  * @license CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
  */
 (function (global) {
@@ -57,6 +57,8 @@
     characterShortcuts: true, // WCAG 2.1.4: Tek harfli kısayollar kullanıcı tarafından kapatılabilir
     autoSkipLink: true,       // WCAG 2.4.1: Sayfada yoksa otomatik "Ana içeriğe geç" bağlantısı ekler
     liveAnnouncements: true,  // WCAG 4.1.3: Dinamik [role="alert"], [role="status"], [aria-live] mesajlarını okur
+    textZoom: true,           // Az görenler için A+ / A- yazı büyütme kontrolü
+    textScale: 1.0,           // Başlangıç yazı ölçeği (1.0 - 1.5)
     autoAudit: false,         // true ise sayfa yüklendiğinde konsola WCAG denetim raporu yazar
     smartPronunciation: true,
     modes: null, // 'all' | 'none' | false | string[] | { hover?: boolean, ... }
@@ -82,6 +84,8 @@
       checked: 'işaretli', unchecked: 'işaretli değil', currentValue: 'mevcut değer', charsEntered: 'karakter girildi',
       shortcutsToggle: 'Tek harf kısayolları Aç/Kapat (WCAG 2.1.4)',
       skipToMain: 'Ana içeriğe geç',
+      zoomIn: 'Yazıyı Büyüt (A+)',
+      zoomOut: 'Yazıyı Küçült / Sıfırla (A-)',
     },
     en: {
       listen: 'Listen', reread: 'Re-read (R)', pause: 'Pause (P)', resume: 'Resume (P)',
@@ -94,6 +98,8 @@
       checked: 'checked', unchecked: 'not checked', currentValue: 'current value', charsEntered: 'characters entered',
       shortcutsToggle: 'Toggle single-key shortcuts (WCAG 2.1.4)',
       skipToMain: 'Skip to main content',
+      zoomIn: 'Increase text size (A+)',
+      zoomOut: 'Decrease / Reset text size (A-)',
     },
     de: {
       listen: 'Anhören', reread: 'Neu lesen (R)', pause: 'Pause (P)', resume: 'Weiter (P)',
@@ -457,6 +463,9 @@
       if (typeof saved.characterShortcuts === 'boolean') {
         state.config.characterShortcuts = saved.characterShortcuts;
       }
+      if (typeof saved.textScale === 'number') {
+        state.config.textScale = clamp(saved.textScale, 1.0, 1.5);
+      }
     } catch (_) {
       // Ignore storage errors
     }
@@ -472,6 +481,7 @@
           voiceName: state.selectedVoice ? state.selectedVoice.name : state.config.voiceName,
           enabled: state.activeMode,
           characterShortcuts: state.config.characterShortcuts,
+          textScale: state.config.textScale,
         })
       );
     } catch (_) {
@@ -535,6 +545,7 @@
     scroll: 'autoScroll',
     skipLink: 'autoSkipLink',
     live: 'liveAnnouncements',
+    zoom: 'textZoom',
   };
 
   function applyModes(modesInput) {
@@ -1706,6 +1717,27 @@
     };
   }
 
+  function applyTextScale(scale) {
+    const val = clamp(Math.round((parseFloat(scale) || 1.0) * 100) / 100, 1.0, 1.5);
+    state.config.textScale = val;
+    if (document.documentElement) {
+      if (val === 1.0) {
+        document.documentElement.style.removeProperty('font-size');
+      } else {
+        document.documentElement.style.fontSize = Math.round(val * 100) + '%';
+      }
+    }
+    return val;
+  }
+
+  function setTextScale(scale) {
+    const val = applyTextScale(scale);
+    savePreferences();
+    updateWidget();
+    emit('zoomChanged', { scale: val });
+    return val;
+  }
+
   function setCharacterShortcuts(enabled) {
     state.config.characterShortcuts =
       typeof enabled === 'boolean' ? enabled : !state.config.characterShortcuts;
@@ -1744,6 +1776,7 @@
       lang: state.config.lang,
       selectedVoice: state.selectedVoice ? state.selectedVoice.name : null,
       characterShortcuts: Boolean(state.config.characterShortcuts),
+      textScale: state.config.textScale,
     };
   }
 
@@ -2392,6 +2425,8 @@
           <button type="button" class="ed-btn primary" id="ed-play" aria-label="${t('open')}">🔊 ${t('listen')}</button>
           <button type="button" class="ed-btn hidden" id="ed-pause" aria-label="${t('pause')}" title="${t('pause')}">⏸</button>
           <button type="button" class="ed-btn hidden" id="ed-next" aria-label="${t('next')}" title="${t('next')}">⏭</button>
+          <button type="button" class="ed-btn hidden" id="ed-zoom-out" aria-label="${t('zoomOut')}" title="${t('zoomOut')}">A-</button>
+          <button type="button" class="ed-btn hidden" id="ed-zoom-in" aria-label="${t('zoomIn')}" title="${t('zoomIn')}">A+</button>
           <button type="button" class="ed-btn hidden" id="ed-keys" aria-label="${t('shortcutsToggle')}" title="${t('shortcutsToggle')}" aria-pressed="true">⌨</button>
           <button type="button" class="ed-btn hidden" id="ed-stop" aria-label="${t('stop')}" title="${t('stop')}">⏹</button>
         </div>
@@ -2408,6 +2443,8 @@
     shadow.getElementById('ed-stop').addEventListener('click', () => deactivate());
     shadow.getElementById('ed-prev').addEventListener('click', () => prev());
     shadow.getElementById('ed-next').addEventListener('click', () => next());
+    shadow.getElementById('ed-zoom-out').addEventListener('click', () => setTextScale(state.config.textScale - 0.15));
+    shadow.getElementById('ed-zoom-in').addEventListener('click', () => setTextScale(state.config.textScale + 0.15));
     shadow.getElementById('ed-keys').addEventListener('click', () => setCharacterShortcuts());
 
     updateWidget();
@@ -2443,6 +2480,8 @@
     const pauseBtn = state.shadow.getElementById('ed-pause');
     const prevBtn = state.shadow.getElementById('ed-prev');
     const nextBtn = state.shadow.getElementById('ed-next');
+    const zoomOutBtn = state.shadow.getElementById('ed-zoom-out');
+    const zoomInBtn = state.shadow.getElementById('ed-zoom-in');
     const keysBtn = state.shadow.getElementById('ed-keys');
     const stopBtn = state.shadow.getElementById('ed-stop');
     const hintEl = state.shadow.getElementById('ed-hint');
@@ -2458,6 +2497,8 @@
     [prevBtn, pauseBtn, nextBtn, stopBtn].forEach((btn) => {
       if (btn) btn.classList.toggle('hidden', !showControls);
     });
+    if (zoomOutBtn) zoomOutBtn.classList.toggle('hidden', !showControls || !state.config.textZoom);
+    if (zoomInBtn) zoomInBtn.classList.toggle('hidden', !showControls || !state.config.textZoom);
     if (keysBtn) {
       keysBtn.classList.toggle('hidden', !showControls || isTouchDevice);
       keysBtn.setAttribute('aria-pressed', String(Boolean(state.config.characterShortcuts)));
@@ -2497,6 +2538,9 @@
     if (state.config.autoActive) {
       state.activeMode = true;
     }
+    if (state.config.textZoom && state.config.textScale > 1.0) {
+      applyTextScale(state.config.textScale);
+    }
 
     injectPageStyles();
     loadVoices();
@@ -2534,6 +2578,7 @@
     stop(true);
     syncFormTabStops(false);
     removeSkipLink();
+    applyTextScale(1.0);
     window.clearTimeout(state.hoverTimer);
     window.clearTimeout(state.scrollTimer);
     window.clearTimeout(state.observeTimer);
@@ -2573,7 +2618,7 @@
   /** @type {import('./echodom').EchoDOMAPI} */
   const EchoDOM = {
     __loaded: true,
-    version: '1.7.1',
+    version: '1.8.0',
     /** EchoDOM'u manuel başlatır / Initializes EchoDOM */
     init,
     /** Sayfayı WCAG 2.2 AA yapısal kurallarına göre denetler / Audits page for WCAG 2.2 structural issues */
@@ -2630,6 +2675,8 @@
     setPronunciations,
     /** WCAG 2.1.4: Tek harfli kısayolları (R, N, B, H...) açar veya kapatır / Toggles single-character shortcuts */
     setCharacterShortcuts,
+    /** Az görenler için sayfa yazı boyutunu ölçekler (1.0 - 1.5) / Scales page font size (1.0 - 1.5) */
+    setTextScale,
     /** Anlık çalışma durumunu döndürür / Returns current playback & state info */
     getState,
     /** Olay dinleyicisi ekler / Subscribes to an EchoDOM event */

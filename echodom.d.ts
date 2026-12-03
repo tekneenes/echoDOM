@@ -10,7 +10,8 @@ export type EchoDOMModeName =
   | 'highlight'
   | 'scroll'
   | 'skipLink'
-  | 'live';
+  | 'live'
+  | 'zoom';
 
 export type EchoDOMModesInput =
   | 'all'
@@ -35,6 +36,7 @@ export type EchoDOMEvent =
   | 'scanned'
   | 'voiceChanged'
   | 'langChanged'
+  | 'zoomChanged'
   | 'audit'
   | 'error';
 
@@ -97,6 +99,10 @@ export interface EchoDOMConfig {
   liveAnnouncements?: boolean;
   /** Run EchoDOM.audit() automatically on initialization (default: false) */
   autoAudit?: boolean;
+  /** Enable A+ / A- text scaling controls on the widget (default: true) */
+  textZoom?: boolean;
+  /** Initial page text scale factor between 1.0 and 1.5 (default: 1.0) */
+  textScale?: number;
   /** Normalize math symbols, currencies, and abbreviations in 10 languages (default: true) */
   smartPronunciation?: boolean;
   /** Custom dictionary of text replacements for speech (e.g. { API: 'ey pi ay' }) */
@@ -127,6 +133,7 @@ export interface EchoDOMState {
   lang: string;
   selectedVoice: string | null;
   characterShortcuts: boolean;
+  textScale: number;
 }
 
 export interface EchoDOMSpeakOptions {
@@ -221,6 +228,8 @@ export interface EchoDOMAPI {
   setPronunciations(customMap: Record<string, string>): Record<string, string>;
   /** WCAG 2.1.4: Enables or disables single-character shortcuts (R, P, N, B, H, V, +/-). */
   setCharacterShortcuts(enabled?: boolean): boolean;
+  /** Sets the page text scale factor (clamped between 1.0 and 1.5). */
+  setTextScale(scale: number): number;
 
   /** Returns a snapshot of the current EchoDOM state. */
   getState(): EchoDOMState;
