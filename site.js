@@ -1,6 +1,15 @@
 (function () {
   'use strict';
 
+  // Sync theme before paint if possible
+  try {
+    const savedTheme = localStorage.getItem('echodom-theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (_) {}
+
   const SITE_I18N = {
     tr: {
       compareLabel: 'Site Sürümlerini Karşılaştır:',
@@ -106,6 +115,20 @@
           drawer.classList.remove('open');
           menuBtn.setAttribute('aria-expanded', 'false');
         });
+      });
+    }
+
+    // Tema değiştirici
+    const themeBtn = document.getElementById('site-theme-btn');
+    if (themeBtn) {
+      const syncThemeLabel = () => {
+        themeBtn.textContent = document.documentElement.classList.contains('dark') ? 'Light' : 'Dark';
+      };
+      syncThemeLabel();
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('echodom-theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        syncThemeLabel();
       });
     }
 

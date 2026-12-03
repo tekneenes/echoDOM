@@ -3,43 +3,320 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EchoDOM.js — Interactive Demo</title>
-  <meta name="description" content="EchoDOM.js canlı test ortamı: ekran odaklı okuma, erişilebilir formlar, tablo sütun bağlamı, mod sınırlama ve 10 dilde telaffuz." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='20' cy='32' r='7' fill='%23fff'/%3E%3Cpath d='M32 21a15 15 0 0 1 0 22' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M41 13a26 26 0 0 1 0 38' fill='none' stroke='%2393c5fd' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>EchoDOM.js — Interactive Feature &amp; Combination Lab</title>
+  <meta name="description" content="Explore every EchoDOM.js feature individually or in any combination with live visual output, real-time HTML/JS code generation, and WCAG 2.2 AA auditing." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232152D9'/%3E%3Ccircle cx='20' cy='32' r='7' fill='%23fff'/%3E%3Cpath d='M32 21a15 15 0 0 1 0 22' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M41 13a26 26 0 0 1 0 38' fill='none' stroke='%2393c5fd' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <link rel="stylesheet" href="./site.css" />
   <script src="./site.js" defer></script>
   <script src="./echodom.js" defer></script>
+
   <style>
-    .demo-stack {
+    .lab-hero {
+      padding: clamp(36px, 5vw, 60px) 0 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lab-hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin: 10px 0 12px;
+    }
+    .lab-hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    /* Combination Studio */
+    .studio-shell {
+      margin: 32px 0 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(18px, 3vw, 30px);
+      box-shadow: var(--shadow-lg);
+    }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 22px;
+    }
+    .preset-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .preset-chip:hover, .preset-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .mode-toggles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .mode-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 150ms ease;
+    }
+    .mode-item:hover { border-color: var(--accent); }
+    .mode-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .mode-item strong {
+      display: block;
+      font-size: 0.86rem;
+      line-height: 1.25;
+    }
+    .mode-item small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .extra-controls {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .ctrl-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .ctrl-box select, .ctrl-box input[type="range"] {
+      width: 100%;
+    }
+    .ctrl-box select {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .codegen-panel {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
-      padding: 36px 0 64px;
+      gap: 14px;
     }
-    .muted-note {
-      padding: 12px 16px;
+    .codegen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: #93c5fd;
+    }
+    .codegen-tabs {
+      display: inline-flex;
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 4px;
+    }
+    .codegen-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .codegen-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Live Event Monitor Bar */
+    .monitor-bar {
+      position: sticky;
+      top: 74px;
+      z-index: 60;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      box-shadow: var(--shadow);
+    }
+    .monitor-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    /* 10 Feature Modules: Side-by-Side Live + Code */
+    .module-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding-bottom: 72px;
+    }
+    .mod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .mod-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mod-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .mod-header h2 {
+      margin: 4px 0 6px;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+    .mod-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 780px;
+    }
+    .mod-split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+    @media (max-width: 860px) {
+      .mod-split { grid-template-columns: 1fr; }
+    }
+    .mod-live {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mod-code {
+      padding: 20px 22px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .mod-code { border-left: none; border-top: 1px solid var(--border); }
+    }
+    .mod-code-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .demo-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .muted-ignore {
+      padding: 10px 14px;
       border-radius: 10px;
       border: 1px dashed var(--border);
       color: var(--muted);
-      background: var(--surface-2);
+      font-size: 0.88rem;
     }
-    blockquote.demo-quote {
-      margin: 16px 0;
-      padding: 14px 18px;
-      border-left: 4px solid var(--accent);
-      background: var(--accent-soft);
-      border-radius: 0 12px 12px 0;
+
+    /* Modal Test Dialog */
+    .demo-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
     }
-    #event-log {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      color: var(--accent);
-      background: var(--surface-2);
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-top: 14px;
-      word-break: break-word;
+    .demo-modal-backdrop.open { display: flex; }
+    .demo-modal {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
     }
   </style>
 </head>
@@ -48,7 +325,7 @@
     <div class="container nav-inner">
       <a href="./index.html" class="logo-wrap" aria-label="EchoDOM">
         <svg class="logo-svg" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="16" fill="#2563eb" />
+          <rect width="64" height="64" rx="16" fill="#2152D9" />
           <circle class="logo-core" cx="20" cy="32" r="7" fill="#ffffff" />
           <path class="logo-wave-1" d="M32 21a15 15 0 0 1 0 22" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
           <path class="logo-wave-2" d="M41 13a26 26 0 0 1 0 38" fill="none" stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round" />
@@ -57,10 +334,10 @@
       </a>
 
       <nav class="top-links" aria-label="Main Navigation">
-        <a href="./index.html#features" data-i18n="navFeatures">Özellikler</a>
-        <a href="./index.html#showcase" data-i18n="navShowcase">Canlı Vitrin</a>
-        <a href="./demo.html" class="active" data-i18n="navDemo">Canlı Demo</a>
-        <a href="./docs.html" data-i18n="navDocs">Dokümantasyon</a>
+        <a href="./index.html#ecosystem" data-i18n="navFeatures">Features</a>
+        <a href="#combo-studio" data-i18n="labStudioNav">Combination Studio</a>
+        <a href="#all-modules" data-i18n="labModulesNav">10 Feature Modules</a>
+        <a href="./docs.html" data-i18n="navDocs">Documentation</a>
       </nav>
 
       <div class="nav-actions">
@@ -69,144 +346,498 @@
           <option value="tr">TR</option>
           <option value="de">DE</option>
         </select>
+        <button type="button" id="site-theme-btn" class="lang-select" aria-label="Toggle Dark Mode">Dark</button>
         <button type="button" class="btn primary sm" data-echodom-toggle>
           <span aria-hidden="true">🔊</span>
-          <span class="nav-listen-text" data-i18n="navListen">Siteyi Dinle</span>
+          <span class="nav-listen-text" data-i18n="navListen">Listen to Page</span>
         </button>
-        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menü" aria-expanded="false">☰</button>
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
       </div>
     </div>
     <div id="mobile-drawer" class="mobile-drawer" data-echodom-ignore>
-      <a href="./index.html#features" data-i18n="navFeatures">Özellikler</a>
-      <a href="./index.html#showcase" data-i18n="navShowcase">Canlı Vitrin</a>
-      <a href="./demo.html" data-i18n="navDemo">Canlı Demo</a>
-      <a href="./docs.html" data-i18n="navDocs">Dokümantasyon</a>
+      <a href="./index.html" data-i18n="footerHome">Home</a>
+      <a href="#combo-studio" data-i18n="labStudioNav">Combination Studio</a>
+      <a href="#all-modules" data-i18n="labModulesNav">10 Feature Modules</a>
+      <a href="./docs.html" data-i18n="navDocs">Documentation</a>
     </div>
   </header>
 
-  <main class="container demo-stack">
-    <article id="ana-makale" class="card">
-      <div class="badge" data-i18n="demoBadge">Canlı Test Laboratuvarı</div>
-      <h1 style="margin-top:0" data-i18n="demoTitle">EchoDOM.js Etkileşimli Demo</h1>
-      <p data-i18n="demoIntro">
-        Bu sayfa ana site ile aynı tasarım sistemini paylaşır. Sağ alttaki Dinle butonuna veya Alt + R kısayoluna basarak tüm özellikleri canlı deneyebilirsiniz.
-      </p>
-
-      <p class="muted-note" data-echodom-ignore data-i18n="demoIgnored">
-        Bu paragraf data-echodom-ignore niteliğine sahip olduğu için EchoDOM tarafından otomatik olarak atlanır.
-      </p>
-
-      <blockquote class="demo-quote" data-i18n="demoQuote">
-        İyi tasarlanmış bir web sitesi, sadece görülebilen değil, aynı zamanda dinlenebilen bir deneyim sunar.
-      </blockquote>
-    </article>
-
-    <section id="api-test" class="card">
-      <h2 style="margin-top:0" data-i18n="apiTitle">EchoDOM API &amp; Mod Testi</h2>
-      <p data-i18n="apiDesc">Aşağıdaki düğmeler doğrudan window.EchoDOM metodlarını ve sıfır JS özniteliklerini test eder:</p>
-      <div class="pill-group" data-echodom-ignore>
-        <button type="button" class="btn primary sm" onclick="EchoDOM.speak('Merhaba! Bu EchoDOM üzerinden özel bir metin okuma çağrısıdır.')" data-i18n="btnSpeak">
-          Özel Metin Oku
-        </button>
-        <button type="button" class="btn sm" onclick="EchoDOM.play(0)" data-i18n="btnPlay">
-          Baştan Başlat
-        </button>
-        <button type="button" class="btn sm" onclick="EchoDOM.setRate(1.3)" data-i18n="btnRate">
-          Hızı 1.3x Yap
-        </button>
-        <button type="button" class="btn sm" data-echodom-toggle data-i18n="btnToggle">
-          Özel Aç/Kapat Butonu
-        </button>
-        <button type="button" class="btn sm" data-echodom-read="#ana-makale" data-i18n="btnReadArticle">
-          Sadece Makaleyi Dinle
-        </button>
-        <button type="button" class="btn sm" onclick="EchoDOM.nextVoice()" data-i18n="btnVoice">
-          Ses Değiştir (V)
-        </button>
-        <button type="button" class="btn sm" onclick="EchoDOM.setModes(['viewport', 'forms']); logMsg('Sadece viewport + forms aktif')" data-i18n="btnLimitModes">
-          Modları Sınırla
-        </button>
-        <button type="button" class="btn sm" onclick="EchoDOM.setModes('all'); logMsg('Tüm modlar aktif')" data-i18n="btnAllModes">
-          Tüm Modları Aç
-        </button>
-        <button type="button" class="btn sm" onclick="addAndScan()" data-i18n="btnDynamic">
-          Dinamik Paragraf Ekle
-        </button>
-        <button type="button" class="btn sm" onclick="runWcagAudit()">
-          WCAG Denetimi (audit)
-        </button>
-        <button type="button" class="btn sm" onclick="triggerLiveAlert()">
-          Canlı Bildirim Testi
-        </button>
-      </div>
-      <div id="live-status-box" role="status" aria-live="polite" style="margin-top:8px;font-weight:600;color:var(--accent);"></div>
-      <div id="dynamic-area"></div>
-      <div id="event-log" data-echodom-ignore>Olay günlüğü bekleniyor...</div>
-    </section>
-
-    <section class="card">
-      <h2 style="margin-top:0" data-i18n="pronTitle">Akıllı Telaffuz, URL Koruması &amp; Çoklu Dil</h2>
-      <p>
-        Matematik ve semboller: 10 &lt; 20, x = 5, 25°C sıcaklık, %50 indirim, 1.500 TL ve €100.
-        İletişim için destek@ornek.com veya https://www.ornek.com/iletisim?id=5&amp;lang=tr adresini ziyaret edin.
-      </p>
-      <p lang="en">
-        Inline language switching: 10 &lt; 20, x = 5, 50% discount &amp; $100 are automatically read in English.
+  <main class="container">
+    <!-- Hero -->
+    <section class="lab-hero">
+      <div class="badge" data-i18n="labBadge">v1.7.0 · 12 Independent Modes · 4,096 Combinations · Live Code Generator</div>
+      <h1 data-i18n-html="labHeroTitle">Interactive Feature &amp; <em>Combination</em> Studio</h1>
+      <p style="margin:0;color:var(--muted);max-width:760px;font-size:1.05rem;" data-i18n="labHeroDesc">
+        Test every EchoDOM capability individually or combine any subset of the 12 modes below. Every toggle updates the live engine on this page and generates ready-to-paste HTML &amp; JavaScript code in real time.
       </p>
     </section>
 
-    <section id="table-test" class="card">
-      <h2 style="margin-top:0" data-i18n="tableTitle">Tablo Sütun Bağlamı Testi</h2>
-      <p data-i18n="tableDesc">Her hücre okunurken sütun başlığıyla birlikte seslendirilir (ör. "Fiyat: 1.250 Türk lirası").</p>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr><th>Ürün</th><th>Fiyat</th><th>Durum</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Kablosuz Kulaklık</td><td>1.250 TL</td><td>Stokta</td></tr>
-            <tr><td>Mekanik Klavye</td><td>2.400 TL</td><td>Sınırlı</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="form-test" class="card">
-      <h2 style="margin-top:0" data-i18n="formTitle">Erişilebilir Form Testi (Tab ile Adım Adım)</h2>
-      <p data-i18n="formDesc">EchoDOM aktifken (Alt + R veya 2 kez Tab) formda Tab ile ilerleyin: ilk Tab etiketi okur, sonraki Tab kutunun içine girip yazabileceğinizi söyler.</p>
-      <form class="form-grid" onsubmit="event.preventDefault(); EchoDOM.speak('Form başarıyla gönderildi.');">
-        <div class="form-row">
-          <label for="demo-email">E-posta Adresi</label>
-          <input id="demo-email" type="email" placeholder="ornek@alanadi.com" />
-        </div>
-        <div class="form-row">
-          <label for="demo-pass">Şifre</label>
-          <input id="demo-pass" type="password" />
-        </div>
-        <div class="form-row">
-          <label for="demo-city">Şehir Seçimi</label>
-          <select id="demo-city">
-            <option value="ist">İstanbul</option>
-            <option value="ank">Ankara</option>
-            <option value="izm">İzmir</option>
-          </select>
-        </div>
-        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-          <input type="checkbox" style="width:20px;height:20px;" /> Kampanya bildirimlerini kabul ediyorum
-        </label>
+    <!-- COMBINATION STUDIO -->
+    <section id="combo-studio" class="studio-shell" data-echodom-ignore>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <button type="submit" class="btn primary">Kaydı Tamamla</button>
+          <h2 style="margin:0;font-size:1.4rem;" data-i18n="studioTitle">1. Mode &amp; Configuration Combination Builder</h2>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:0.9rem;" id="combo-counter">
+            Active: 12 / 12 modes (4,096 possible mode combinations)
+          </p>
         </div>
-      </form>
+        <button type="button" class="btn primary sm" onclick="EchoDOM.playVisible()" data-i18n="testCurrentCombo">
+          ▶ Test Active Combination Now
+        </button>
+      </div>
+
+      <!-- Preset Recipes -->
+      <div class="preset-bar" id="preset-bar">
+        <button type="button" class="preset-chip active" data-preset="all" data-i18n="preAll">Full Suite (12/12)</button>
+        <button type="button" class="preset-chip" data-preset="article" data-i18n="preArticle">Blog / News Reader</button>
+        <button type="button" class="preset-chip" data-preset="ecommerce" data-i18n="preEcom">E-Commerce &amp; Forms</button>
+        <button type="button" class="preset-chip" data-preset="srSafe" data-i18n="preSr">Screen-Reader Safe</button>
+        <button type="button" class="preset-chip" data-preset="elderly" data-i18n="preElderly">Elderly Friendly (0.85x)</button>
+        <button type="button" class="preset-chip" data-preset="headless" data-i18n="preHeadless">Headless (No Floating Bar)</button>
+        <button type="button" class="preset-chip" data-preset="none" data-i18n="preNone">Manual API Only (0/12)</button>
+      </div>
+
+      <div class="studio-grid">
+        <div>
+          <div class="mode-toggles" id="mode-toggles"></div>
+
+          <div class="extra-controls">
+            <div class="ctrl-box">
+              <label for="cfg-rate">Speech Rate: <span id="cfg-rate-val">1.0x</span></label>
+              <input id="cfg-rate" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+            </div>
+            <div class="ctrl-box">
+              <label for="cfg-pos">Widget Corner</label>
+              <select id="cfg-pos">
+                <option value="bottom-right" selected>bottom-right</option>
+                <option value="bottom-left">bottom-left</option>
+                <option value="top-right">top-right</option>
+                <option value="top-left">top-left</option>
+              </select>
+            </div>
+            <div class="ctrl-box">
+              <label for="cfg-chars">Single-Key Shortcuts (WCAG 2.1.4)</label>
+              <select id="cfg-chars">
+                <option value="true" selected>Enabled (R, N, B, H, V)</option>
+                <option value="false">Disabled (Alt+R &amp; Esc only)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Generated Code -->
+        <div class="codegen-panel">
+          <div class="codegen-head">
+            <div class="codegen-tabs">
+              <button type="button" class="codegen-tab active" data-codetab="html">HTML &lt;script&gt;</button>
+              <button type="button" class="codegen-tab" data-codetab="js">JavaScript API</button>
+            </div>
+            <button type="button" class="copy-btn" onclick="copySnippet(this, 'generated-code')" data-i18n="copy">Copy</button>
+          </div>
+          <pre class="code-block" style="background:transparent;padding:0;"><code id="generated-code"></code></pre>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2 style="margin-top:0" data-i18n="scrollTitle">Kaydırma Test Alanı (Scroll Test)</h2>
-      <p>Bu bölüm ekranın alt kısmında yer alır. Sayfayı aşağı kaydırdığınızda yukarıda zaten okunmuş olan paragraflar tekrar okunmaz; yalnızca yeni görünen bu paragraflar sırayla seslendirilir.</p>
-      <p>İkinci test paragrafı: Ekranda görünen yeni içerik algılandığında EchoDOM kaldığı yerden akıcı bir şekilde devam eder.</p>
-      <p>Üçüncü test paragrafı: Eğer aynı ekranı tekrar en üstten dinlemek isterseniz yeniden <code>R</code> tuşuna veya widget'taki Baştan Oku düğmesine basmanız yeterlidir.</p>
-    </section>
+    <!-- Sticky Live Event Monitor -->
+    <div class="monitor-bar" data-echodom-ignore>
+      <div>
+        <span class="monitor-dot"></span>
+        <strong data-i18n="liveMonitorLbl">Live Engine Monitor:</strong>
+        <span id="live-log">Ready — Activate via Listen button or Alt + R</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="copy-btn" onclick="EchoDOM.stop()">⏹ Stop</button>
+      </div>
+    </div>
+
+    <!-- 10 SIDE-BY-SIDE FEATURE MODULES -->
+    <div id="all-modules" class="module-list">
+
+      <!-- MODULE 1: Viewport-First & Scroll Memory -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 01 · Viewport &amp; Scroll Engine</span>
+            <h2 data-i18n="m1Title">Viewport-First Reading &amp; WeakSet Scroll Continuation</h2>
+            <p data-i18n="m1Desc">Instead of reading an entire 3,000-word page blindly from top to bottom, playVisible() (or pressing R) reads only elements currently inside the screen. Scrolling down automatically speaks newly revealed unread items while skipping already-spoken ones.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <div class="demo-box" id="mod1-sample">
+              <h3 style="margin:0 0 6px;">Visible Screen Paragraph A</h3>
+              <p style="margin:0 0 8px;">When you press R or click the button below, EchoDOM reads what is visible right now and marks each spoken element in a WeakSet.</p>
+              <p style="margin:0;">Pressing R a second time resets the current screen's read memory so you can re-listen from the top of your current view.</p>
+            </div>
+            <div class="pill-group" data-echodom-ignore style="margin:0;">
+              <button type="button" class="btn primary sm" onclick="EchoDOM.playVisible()">▶ EchoDOM.playVisible() (R)</button>
+              <button type="button" class="btn sm" onclick="EchoDOM.pause()">⏸ Pause / Resume (P)</button>
+            </div>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>JavaScript / Keyboard</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>// Reads ONLY elements currently inside the viewport
+EchoDOM.playVisible();
+
+// Pressing 'R' again re-reads current viewport from top.
+// Scrolling down automatically continues with new items!
+EchoDOM.on('viewportDone', () =&gt; {
+  console.log('Visible screen finished — waiting for scroll');
+});</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 2: Passive Gate, WCAG 2.1.4 Shortcut Lock & Modal-Safe Esc -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 02 · WCAG 1.4.2, 2.1.2 &amp; 2.1.4</span>
+            <h2 data-i18n="m2Title">Passive Safety Gate, Shortcut Toggle &amp; Non-Trapping Escape</h2>
+            <p data-i18n="m2Desc">Starts passive so regular users typing or clicking are never startled, and screen-reader users never hear double voices on Tab. Escape silences EchoDOM without blocking host modals (no preventDefault), and single-key shortcuts can be toggled off anytime.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <div class="pill-group" data-echodom-ignore style="margin:0;">
+              <button type="button" class="btn primary sm" onclick="EchoDOM.activate(true)">Activate (Alt + R)</button>
+              <button type="button" class="btn sm" onclick="EchoDOM.deactivate()">Deactivate (Esc)</button>
+              <button type="button" class="btn sm" onclick="toggleCharKeysDemo(this)">Toggle Single-Key Shortcuts (⌨)</button>
+              <button type="button" class="btn sm" onclick="openModalTest()">Open Host Modal (Esc Test)</button>
+            </div>
+            <p class="demo-box" style="margin:0;font-size:0.9rem;">
+              Try opening the Host Modal while EchoDOM is speaking, then press <kbd>Esc</kbd>: <strong>both</strong> EchoDOM stops speaking AND the modal closes cleanly!
+            </p>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>WCAG 2.1.4 &amp; Modal Safety</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>// Turn off single-letter keys (R, N, B, H, V, +/-)
+// while keeping Alt+R and Esc active:
+EchoDOM.setCharacterShortcuts(false);
+
+// Programmatic activation / deactivation:
+EchoDOM.activate(true);
+EchoDOM.deactivate();</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 3: Zero-JS HTML Attributes -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 03 · Declarative HTML API</span>
+            <h2 data-i18n="m3Title">Zero-JS HTML Attributes: Toggle, Read Target &amp; Ignore</h2>
+            <p data-i18n="m3Desc">Control EchoDOM purely from HTML without writing custom JavaScript: bind your own navbar button with data-echodom-toggle, read a specific card with data-echodom-read, or exclude decorative blocks with data-echodom-ignore.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <div id="special-announcement" class="demo-box">
+              <strong>Special Notice:</strong> Municipal library hours are extended until 21:00 this week.
+            </div>
+            <p class="muted-ignore" data-echodom-ignore>
+              [Ignored Block] This paragraph carries <code>data-echodom-ignore</code> and is skipped in all modes.
+            </p>
+            <div class="pill-group" data-echodom-ignore style="margin:0;">
+              <button type="button" class="btn primary sm" data-echodom-read="#special-announcement">🔊 Read Notice Only</button>
+              <button type="button" class="btn sm" data-echodom-toggle>Custom Site Toggle Button</button>
+            </div>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>Pure HTML Markup</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>&lt;!-- Custom button to read a specific selector --&gt;
+&lt;button data-echodom-read="#special-announcement"&gt;
+  Read Notice Only
+&lt;/button&gt;
+
+&lt;!-- Custom-styled on/off button (auto aria-pressed) --&gt;
+&lt;button data-echodom-toggle&gt;Voice Mode&lt;/button&gt;
+
+&lt;!-- Skip ads, legal footers, or decorative text --&gt;
+&lt;p data-echodom-ignore&gt;Skipped text&lt;/p&gt;</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 4: 10-Language Smart Pronunciation, URL Guard & Custom Dictionary -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 04 · 10-Language Linguistics</span>
+            <h2 data-i18n="m4Title">10-Language Symbol Normalizer, URL Protection &amp; Custom Dictionary</h2>
+            <p data-i18n="m4Desc">Converts math operators (&lt;, &lt;=, =, %, °C), currencies (₺, €, $, £), and abbreviations across TR, EN, DE, FR, ES, IT, PT, RU, AR, NL — while protecting URLs and emails so ?id=5&amp;lang=tr is never read as math.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <div class="demo-box" id="pron-tr" lang="tr">
+              <strong>TR:</strong> 10 &lt; 20, x = 5, 25°C sıcaklık, %50 indirim, 1.500 TL · Dr. Kaya · https://ornek.com/urun?id=5&amp;renk=mavi · destek@ornek.com
+            </div>
+            <div class="demo-box" id="pron-en" lang="en">
+              <strong>EN:</strong> 10 &lt; 20, x = 5, 25°C, 50% off, $100 · Dr. Smith · https://example.com/shop?id=5&amp;sort=asc · help@example.com
+            </div>
+            <div class="demo-box" id="pron-de" lang="de">
+              <strong>DE:</strong> 10 &lt; 20, 25°C, 50% Rabatt, €100 · Dr. Müller · z.B. 15 km
+            </div>
+            <div class="pill-group" data-echodom-ignore style="margin:0;">
+              <button type="button" class="btn primary sm" data-echodom-read="#pron-tr">🔊 Speak TR</button>
+              <button type="button" class="btn sm" data-echodom-read="#pron-en">🔊 Speak EN</button>
+              <button type="button" class="btn sm" data-echodom-read="#pron-de">🔊 Speak DE</button>
+              <button type="button" class="btn sm" onclick="addCustomTermDemo()">+ Add Custom Rule ("WCAG" → "W C A G")</button>
+            </div>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>Inline [lang] &amp; Custom Dictionary</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>&lt;!-- Inline [lang] automatically switches voice &amp; dictionary --&gt;
+&lt;p lang="tr"&gt;10 &amp;lt; 20 ve %50 indirim&lt;/p&gt;
+&lt;p lang="de"&gt;10 &amp;lt; 20 und 50% Rabatt&lt;/p&gt;
+
+// Add brand or acronym pronunciations:
+EchoDOM.setPronunciations({
+  'WCAG': 'W C A G',
+  'EchoDOM': 'Echo Dom'
+});</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 5: Two-Step Accessible Form Guidance -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 05 · Interactive Form Ergonomics</span>
+            <h2 data-i18n="m5Title">Two-Step Tab Form Guidance &amp; Password Privacy</h2>
+            <p data-i18n="m5Desc">When EchoDOM is active, form labels join the Tab order: 1st Tab announces the field label, 2nd Tab enters the input box and announces typing instructions in 10 languages. Single-key shortcuts automatically pause while typing, and passwords announce character count only.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <form class="form-grid" onsubmit="event.preventDefault(); EchoDOM.speak('Registration submitted successfully.');">
+              <div class="form-row">
+                <label for="lab-email">Email Address</label>
+                <input id="lab-email" type="email" placeholder="name@example.com" />
+              </div>
+              <div class="form-row">
+                <label for="lab-pass">Account Password</label>
+                <input id="lab-pass" type="password" value="secret12" />
+              </div>
+              <div class="form-row">
+                <label for="lab-plan">Subscription Plan</label>
+                <select id="lab-plan">
+                  <option>Community (Free)</option>
+                  <option>Organization</option>
+                </select>
+              </div>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input type="checkbox" checked style="width:18px;height:18px;" /> Receive accessibility release notes
+              </label>
+              <div>
+                <button type="submit" class="btn primary sm">Submit Form</button>
+              </div>
+            </form>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>Standard Semantic Form</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>&lt;!-- Activate EchoDOM (Alt+R), then press Tab here: --&gt;
+&lt;label for="lab-email"&gt;Email Address&lt;/label&gt;
+&lt;input id="lab-email" type="email" /&gt;
+
+&lt;!-- 1st Tab -&gt; "Email Address"
+     2nd Tab -&gt; "Email Address text box, you can type now"
+     Password -&gt; "Account Password, password box... 8 characters entered" --&gt;</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 6: Table Column Context & Leaf <div> Text -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 06 · Tables &amp; Unsemantic Divs</span>
+            <h2 data-i18n="m6Title">Table Column Header Context &amp; Leaf &lt;div&gt; Price/Alert Capture</h2>
+            <p data-i18n="m6Desc">Table cells (&lt;td&gt;) are automatically paired with their column's &lt;th&gt; header so users hear "Price: $49" instead of bare numbers. Real-world sites that put prices or stock badges inside plain &lt;div&gt; tags are also captured automatically.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <div class="table-wrap">
+              <table class="data-table" style="min-width:0;">
+                <thead>
+                  <tr><th>Plan</th><th>Monthly Fee</th><th>Support</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Open Source</td><td>$0</td><td>GitHub Issues</td></tr>
+                  <tr><td>Enterprise</td><td>$190</td><td>24/7 SLA</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="demo-box" id="leaf-div-demo">Flash Deal inside a plain &lt;div&gt;: Only 3 items left at 20% discount!</div>
+            <div class="pill-group" data-echodom-ignore style="margin:0;">
+              <button type="button" class="btn primary sm" data-echodom-read="#leaf-div-demo">🔊 Read Plain &lt;div&gt;</button>
+            </div>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>Automatic Context Pairing</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>&lt;table&gt;
+  &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Plan&lt;/th&gt;&lt;th&gt;Monthly Fee&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Enterprise&lt;/td&gt;&lt;td&gt;$190&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;!-- Speaks: "Plan: Enterprise", "Monthly Fee: 190 dollars" --&gt;
+
+&lt;!-- Leaf &lt;div&gt; without &lt;p&gt; is still captured! --&gt;
+&lt;div&gt;Only 3 items left!&lt;/div&gt;</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 7: Unlabeled Icon Link Fallback & <nav> Support -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 07 · Smart Recovery</span>
+            <h2 data-i18n="m7Title">Unlabeled Icon Link Recovery (href Fallback) &amp; &lt;nav&gt; Support</h2>
+            <p data-i18n="m7Desc">If a developer forgets aria-label on an SVG icon link, EchoDOM extracts a clean readable name from its href path, mailto:, or tel: attribute instead of staying silent. Navigation (&lt;nav&gt;) links are also supported out of the box.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <div class="demo-box" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+              <a id="unlabeled-icon-link" href="/customer-support-center.html?ref=icon" onclick="event.preventDefault(); EchoDOM.speak(this);" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:var(--accent);color:#fff;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </a>
+              <span style="font-size:0.9rem;color:var(--muted);">
+                ← Click this unlabeled SVG link (no text, no <code>aria-label</code>). EchoDOM recovers <strong>"Link: customer support center"</strong> from its URL!
+              </span>
+            </div>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>Fallback Extraction</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>&lt;!-- Developer forgot aria-label on an SVG link: --&gt;
+&lt;a href="/customer-support-center.html"&gt;
+  &lt;svg aria-hidden="true"&gt;...&lt;/svg&gt;
+&lt;/a&gt;
+
+&lt;!-- EchoDOM automatically announces:
+     "Link: customer support center" --&gt;</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 8: WCAG 4.1.3 Live Status Announcements & Dynamic DOM -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 08 · WCAG 4.1.3 &amp; SPA Observer</span>
+            <h2 data-i18n="m8Title">Live Toast / Alert Announcements &amp; Dynamic Content Observer</h2>
+            <p data-i18n="m8Desc">MutationObserver watches both newly appended SPA paragraphs and ARIA live regions ([role="alert"], [role="status"], [aria-live]), speaking cart updates or validation alerts automatically when EchoDOM is active.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <div class="pill-group" data-echodom-ignore style="margin:0;">
+              <button type="button" class="btn primary sm" onclick="triggerStatusToast()">Trigger Cart Status Toast</button>
+              <button type="button" class="btn sm" onclick="triggerErrorAlert()">Trigger Assertive Alert</button>
+              <button type="button" class="btn sm" onclick="appendSpaParagraph()">+ Append Dynamic SPA Paragraph</button>
+            </div>
+            <div id="demo-live-region" role="status" aria-live="polite" class="demo-box" style="font-weight:700;color:var(--accent);">
+              Waiting for live status update...
+            </div>
+            <div id="spa-feed"></div>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>ARIA Live &amp; SPA Auto-Scan</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>&lt;!-- Spoken automatically whenever text updates (while active) --&gt;
+&lt;div role="status" aria-live="polite" id="toast"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  toast.textContent = 'Item added to cart!';
+  // Newly added DOM nodes are also indexed automatically
+  // without calling EchoDOM.scan() manually!
+&lt;/script&gt;</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 9: WCAG 2.4.1 Skip Link & EchoDOM.audit() Developer Checker -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 09 · WCAG 2.4.1 &amp; Developer Audit</span>
+            <h2 data-i18n="m9Title">Auto "Skip to Main Content" Link &amp; Built-in WCAG 2.2 Auditor</h2>
+            <p data-i18n="m9Desc">EchoDOM automatically injects a focusable "Skip to main content" link at the top of the page if missing (press Tab right after page load to see it!). Developers can also run EchoDOM.audit() to inspect structural WCAG issues.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live">
+            <div class="pill-group" data-echodom-ignore style="margin:0;">
+              <button type="button" class="btn primary sm" onclick="runAuditInteractive()">🔍 Run EchoDOM.audit()</button>
+              <button type="button" class="btn sm" onclick="injectBrokenImgForTest()">Inject Broken &lt;img&gt; (No alt) &amp; Re-Audit</button>
+            </div>
+            <div id="audit-broken-sandbox" data-echodom-ignore></div>
+            <div id="audit-output" class="demo-box" style="font-family:var(--font-mono);font-size:0.83rem;">
+              Click "Run EchoDOM.audit()" to inspect this page.
+            </div>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>Developer Diagnostics</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>// Or enable via &lt;script src="echodom.min.js" data-audit="true"&gt;
+const report = EchoDOM.audit();
+console.log(report.score, report.issues);
+/* Checks:
+ * - 3.1.1 html[lang]     - 4.1.2 button/link names
+ * - 2.4.2 &lt;title&gt;        - 3.3.2 form labels
+ * - 1.3.1 &lt;main&gt;         - 1.3.1 heading hierarchy
+ * - 1.1.1 img[alt]
+ */</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MODULE 10: Voice Cycling, Heading Jump, Rate/Pitch & Offset Positioning -->
+      <article class="mod-card">
+        <div class="mod-header">
+          <div>
+            <span class="mod-num">Module 10 · Voices, Headings &amp; Positioning</span>
+            <h2 data-i18n="m10Title">Voice Cycling, Heading Navigation &amp; Custom Offset Positioning</h2>
+            <p data-i18n="m10Desc">Jump strictly between headings (H / Shift+H), cycle through installed voices for the current language (V), adjust speech pitch/speed, or reposition the Shadow DOM bar with custom pixel offsets to avoid overlapping chat widgets.</p>
+          </div>
+        </div>
+        <div class="mod-split">
+          <div class="mod-live" data-echodom-ignore>
+            <div class="pill-group" style="margin:0;">
+              <button type="button" class="btn primary sm" onclick="EchoDOM.nextHeading()">Next Heading (H)</button>
+              <button type="button" class="btn sm" onclick="EchoDOM.prevHeading()">Prev Heading (Shift+H)</button>
+              <button type="button" class="btn sm" onclick="EchoDOM.nextVoice()">Cycle Voice (V)</button>
+              <button type="button" class="btn sm" onclick="EchoDOM.setPosition('bottom-left', '24px', '24px')">Move Bottom-Left</button>
+              <button type="button" class="btn sm" onclick="EchoDOM.setPosition('bottom-right', '16px', '90px')">Offset Above Chat (90px)</button>
+            </div>
+          </div>
+          <div class="mod-code" data-echodom-ignore>
+            <div class="mod-code-label"><span>Positioning &amp; Navigation API</span></div>
+            <pre class="code-block" style="padding:0;background:transparent;"><code>EchoDOM.nextHeading(); // Jump to next h1-h6
+EchoDOM.nextVoice();   // Cycle local OS voices
+
+// Avoid overlapping live-chat bubbles:
+EchoDOM.setPosition('bottom-right', '16px', '90px');
+EchoDOM.setRate(1.25, true);
+EchoDOM.setPitch(1.05);</code></pre>
+          </div>
+        </div>
+      </article>
+
+    </div>
   </main>
+
+  <!-- Modal Test Dialog -->
+  <div id="demo-modal-backdrop" class="demo-modal-backdrop" data-echodom-ignore>
+    <div class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title" style="margin-top:0;">Host Website Modal</h3>
+      <p style="color:var(--muted);"> EchoDOM is speaking right now. Press <kbd>Esc</kbd> on your keyboard: EchoDOM does not call <code>preventDefault()</code> on Escape, so both speech stops AND this modal closes!</p>
+      <button type="button" class="btn primary sm" onclick="closeModalTest()">Close Modal</button>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="container">
@@ -218,112 +849,286 @@
   </footer>
 
   <script>
+    const MODE_META = [
+      { key: 'viewport', title: 'viewport', desc: 'Screen-aware R & scroll continuation' },
+      { key: 'hover', title: 'hover', desc: 'Speak element on mouse hover (300ms)' },
+      { key: 'focus', title: 'focus', desc: 'Speak links & buttons on Tab focus' },
+      { key: 'forms', title: 'forms', desc: '2-step Tab label + input guidance' },
+      { key: 'keyboard', title: 'keyboard', desc: 'Keyboard shortcuts (Alt+R, Esc, etc.)' },
+      { key: 'observe', title: 'observe', desc: 'MutationObserver for SPA & translate' },
+      { key: 'pronunciation', title: 'pronunciation', desc: '10-lang math, symbol & URL normalizer' },
+      { key: 'widget', title: 'widget', desc: 'Floating Shadow DOM control bar' },
+      { key: 'highlight', title: 'highlight', desc: 'Visual outline on spoken element' },
+      { key: 'scroll', title: 'scroll', desc: 'Auto-scroll spoken item into view' },
+      { key: 'skipLink', title: 'skipLink', desc: 'WCAG 2.4.1 Skip-to-main-content link' },
+      { key: 'live', title: 'live', desc: 'WCAG 4.1.3 aria-live / alert reader' },
+    ];
+
+    const PRESETS = {
+      all: { modes: 'all', rate: 1.0, pos: 'bottom-right', chars: true },
+      article: { modes: ['viewport', 'pronunciation', 'widget', 'highlight', 'scroll', 'skipLink'], rate: 1.0, pos: 'bottom-right', chars: true },
+      ecommerce: { modes: ['viewport', 'forms', 'focus', 'live', 'observe', 'pronunciation', 'widget', 'highlight', 'skipLink'], rate: 1.0, pos: 'bottom-right', chars: true },
+      srSafe: { modes: ['viewport', 'forms', 'pronunciation', 'widget', 'highlight'], rate: 1.1, pos: 'bottom-right', chars: false },
+      elderly: { modes: ['viewport', 'hover', 'focus', 'forms', 'pronunciation', 'widget', 'highlight', 'scroll'], rate: 0.85, pos: 'bottom-right', chars: true },
+      headless: { modes: ['viewport', 'forms', 'focus', 'keyboard', 'observe', 'pronunciation', 'highlight', 'skipLink', 'live'], rate: 1.0, pos: 'bottom-right', chars: true },
+      none: { modes: 'none', rate: 1.0, pos: 'bottom-right', chars: false },
+    };
+
+    let activeCodeTab = 'html';
+    const studioState = {
+      modes: {},
+      rate: 1.0,
+      pos: 'bottom-right',
+      chars: true,
+    };
+    MODE_META.forEach((m) => { studioState.modes[m.key] = true; });
+
+    function setLog(txt) {
+      const el = document.getElementById('live-log');
+      if (el) el.textContent = txt;
+    }
+
+    function renderStudioUI() {
+      const wrap = document.getElementById('mode-toggles');
+      wrap.innerHTML = '';
+      MODE_META.forEach((m) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'mode-item';
+        lbl.innerHTML = `
+          <input type="checkbox" data-mode="${m.key}" ${studioState.modes[m.key] ? 'checked' : ''} />
+          <span>
+            <strong>${m.title}</strong>
+            <small>${m.desc}</small>
+          </span>
+        `;
+        lbl.querySelector('input').addEventListener('change', (e) => {
+          studioState.modes[m.key] = e.target.checked;
+          document.querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
+          syncStudioToEngine();
+        });
+        wrap.appendChild(lbl);
+      });
+    }
+
+    function syncStudioToEngine() {
+      if (window.EchoDOM) {
+        window.EchoDOM.setModes(studioState.modes);
+        window.EchoDOM.setRate(studioState.rate, false);
+        window.EchoDOM.setPosition(studioState.pos, '16px', '16px');
+        window.EchoDOM.setCharacterShortcuts(studioState.chars);
+      }
+
+      const enabledKeys = MODE_META.map((m) => m.key).filter((k) => studioState.modes[k]);
+      const countEl = document.getElementById('combo-counter');
+      countEl.textContent = `Active: ${enabledKeys.length} / ${MODE_META.length} modes (${enabledKeys.length ? enabledKeys.join(', ') : 'none'}) · 4,096 total combinations`;
+
+      updateGeneratedCode(enabledKeys);
+    }
+
+    function updateGeneratedCode(enabledKeys) {
+      const codeEl = document.getElementById('generated-code');
+      const allOn = enabledKeys.length === MODE_META.length;
+      const allOff = enabledKeys.length === 0;
+
+      if (activeCodeTab === 'html') {
+        const attrs = ['src="https://cdn.jsdelivr.net/gh/tekneenes/echoDOM@v1.7.0/echodom.min.js"'];
+        if (!allOn) {
+          attrs.push(`data-modes="${allOff ? 'none' : enabledKeys.join(',')}"`);
+        }
+        if (studioState.rate !== 1.0) attrs.push(`data-rate="${studioState.rate}"`);
+        if (studioState.pos !== 'bottom-right') attrs.push(`data-position="${studioState.pos}"`);
+        if (!studioState.chars) attrs.push(`data-character-shortcuts="false"`);
+        attrs.push('defer');
+        codeEl.textContent = `<script\n  ${attrs.join('\n  ')}>\n<\/script>`;
+      } else {
+        const modesVal = allOn ? "'all'" : allOff ? "'none'" : JSON.stringify(enabledKeys);
+        codeEl.textContent =
+`import EchoDOM from 'echodom';
+
+EchoDOM.init({
+  modes: ${modesVal},
+  rate: ${studioState.rate},
+  position: '${studioState.pos}',
+  characterShortcuts: ${studioState.chars}
+});`;
+      }
+    }
+
+    // Module interactive helpers
+    function toggleCharKeysDemo(btn) {
+      const next = window.EchoDOM.setCharacterShortcuts();
+      btn.textContent = `Single-Key Shortcuts: ${next ? 'ON' : 'OFF'} (⌨)`;
+      setLog(`WCAG 2.1.4 characterShortcuts = ${next}`);
+    }
+
+    function openModalTest() {
+      document.getElementById('demo-modal-backdrop').classList.add('open');
+      window.EchoDOM.activate(false);
+      window.EchoDOM.speak('Modal opened. Press Escape now to verify both speech stops and this modal closes.');
+    }
+
+    function closeModalTest() {
+      document.getElementById('demo-modal-backdrop').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModalTest();
+    });
+
+    function addCustomTermDemo() {
+      window.EchoDOM.setPronunciations({ WCAG: 'W C A G' });
+      window.EchoDOM.speak('WCAG 2.2 compliance rule added to custom dictionary.');
+      setLog('Custom pronunciation added: WCAG -> "W C A G"');
+    }
+
+    function triggerStatusToast() {
+      if (!window.EchoDOM.getState().activeMode) window.EchoDOM.activate(false);
+      document.getElementById('demo-live-region').textContent =
+        '2 items added to your shopping cart (' + new Date().toLocaleTimeString() + ')';
+    }
+
+    function triggerErrorAlert() {
+      if (!window.EchoDOM.getState().activeMode) window.EchoDOM.activate(false);
+      const box = document.getElementById('demo-live-region');
+      box.setAttribute('role', 'alert');
+      box.textContent = 'Alert: Session expires in 60 seconds!';
+      setTimeout(() => box.setAttribute('role', 'status'), 1000);
+    }
+
+    function appendSpaParagraph() {
+      const feed = document.getElementById('spa-feed');
+      const p = document.createElement('p');
+      p.className = 'demo-box';
+      p.style.margin = '8px 0 0';
+      p.textContent = 'Dynamic SPA item #' + (feed.children.length + 1) + ' automatically detected by MutationObserver.';
+      feed.appendChild(p);
+      setLog('Appended dynamic SPA paragraph — MutationObserver rescanned automatically.');
+    }
+
+    function runAuditInteractive() {
+      const rep = window.EchoDOM.audit();
+      const out = document.getElementById('audit-output');
+      if (rep.issues.length === 0) {
+        out.innerHTML = `<span style="color:#10b981;font-weight:700;">✓ Score: ${rep.score}/100 — 0 WCAG structural issues found on this page!</span>`;
+      } else {
+        out.innerHTML = `<div style="color:#f59e0b;font-weight:700;margin-bottom:6px;">⚠ Score: ${rep.score}/100 — ${rep.issueCount} issue(s):</div>` +
+          rep.issues.map((i) => `<div>• [WCAG ${i.wcag} · ${i.rule}] ${i.message}</div>`).join('');
+      }
+    }
+
+    function injectBrokenImgForTest() {
+      const sb = document.getElementById('audit-broken-sandbox');
+      if (!sb.children.length) {
+        const img = document.createElement('img');
+        img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        img.width = 24;
+        img.height = 24;
+        sb.appendChild(img);
+      }
+      runAuditInteractive();
+    }
+
     window.PAGE_I18N = {
-      tr: {
-        demoBadge: 'Canlı Test Laboratuvarı',
-        demoTitle: 'EchoDOM.js Etkileşimli Demo',
-        demoIntro: 'Bu sayfa ana site ile aynı tasarım sistemini paylaşır. Sağ alttaki Dinle butonuna veya Alt + R kısayoluna basarak tüm özellikleri canlı deneyebilirsiniz.',
-        demoIgnored: 'Bu paragraf data-echodom-ignore niteliğine sahip olduğu için EchoDOM tarafından otomatik olarak atlanır.',
-        demoQuote: 'İyi tasarlanmış bir web sitesi, sadece görülebilen değil, aynı zamanda dinlenebilen bir deneyim sunar.',
-        apiTitle: 'EchoDOM API & Mod Testi',
-        apiDesc: 'Aşağıdaki düğmeler doğrudan window.EchoDOM metodlarını ve sıfır JS özniteliklerini test eder:',
-        btnSpeak: 'Özel Metin Oku',
-        btnPlay: 'Baştan Başlat',
-        btnRate: 'Hızı 1.3x Yap',
-        btnToggle: 'Özel Aç/Kapat Butonu',
-        btnReadArticle: 'Sadece Makaleyi Dinle',
-        btnVoice: 'Ses Değiştir (V)',
-        btnLimitModes: 'Modları Sınırla',
-        btnAllModes: 'Tüm Modları Aç',
-        btnDynamic: 'Dinamik Paragraf Ekle',
-        pronTitle: 'Akıllı Telaffuz, URL Koruması & Çoklu Dil',
-        tableTitle: 'Tablo Sütun Bağlamı Testi',
-        tableDesc: 'Her hücre okunurken sütun başlığıyla birlikte seslendirilir (ör. "Fiyat: 1.250 Türk lirası").',
-        formTitle: 'Erişilebilir Form Testi (Tab ile Adım Adım)',
-        formDesc: 'EchoDOM aktifken (Alt + R veya 2 kez Tab) formda Tab ile ilerleyin: ilk Tab etiketi okur, sonraki Tab kutunun içine girip yazabileceğinizi söyler.',
-        scrollTitle: 'Kaydırma Test Alanı (Scroll Test)',
-      },
       en: {
-        demoBadge: 'Interactive Lab',
-        demoTitle: 'EchoDOM.js Interactive Demo',
-        demoIntro: 'This demo shares the exact design system of the main site. Press the Listen button or Alt + R to try all features live.',
-        demoIgnored: 'This paragraph has data-echodom-ignore so EchoDOM skips it automatically.',
-        demoQuote: 'A well-designed website delivers an experience that can not only be seen, but also heard.',
-        apiTitle: 'EchoDOM API & Mode Testing',
-        apiDesc: 'The buttons below directly test window.EchoDOM methods and zero-JS HTML attributes:',
-        btnSpeak: 'Speak Custom Text',
-        btnPlay: 'Play From Top',
-        btnRate: 'Set Speed 1.3x',
-        btnToggle: 'Custom Toggle Button',
-        btnReadArticle: 'Read Article Only',
-        btnVoice: 'Next Voice (V)',
-        btnLimitModes: 'Limit Modes',
-        btnAllModes: 'Enable All Modes',
-        btnDynamic: 'Add Dynamic Paragraph',
-        pronTitle: 'Smart Pronunciation, URL Guard & Multi-Language',
-        tableTitle: 'Table Column Context Test',
-        tableDesc: 'Each table cell is spoken together with its column header.',
-        formTitle: 'Accessible Form Test (Step-by-step Tab)',
-        formDesc: 'When active (Alt + R or 2x Tab), press Tab through the form: first Tab reads the label, next Tab enters the input and announces typing guidance.',
-        scrollTitle: 'Scroll Test Area',
+        labStudioNav: 'Combination Studio',
+        labModulesNav: '10 Feature Modules',
+        labBadge: 'v1.7.0 · 12 Independent Modes · 4,096 Combinations · Live Code Generator',
+        labHeroTitle: 'Interactive Feature &amp; <em>Combination</em> Studio',
+        labHeroDesc: 'Test every EchoDOM capability individually or combine any subset of the 12 modes below. Every toggle updates the live engine on this page and generates ready-to-paste HTML & JavaScript code in real time.',
+        studioTitle: '1. Mode & Configuration Combination Builder',
+        testCurrentCombo: '▶ Test Active Combination Now',
+        preAll: 'Full Suite (12/12)', preArticle: 'Blog / News Reader', preEcom: 'E-Commerce & Forms',
+        preSr: 'Screen-Reader Safe', preElderly: 'Elderly Friendly (0.85x)', preHeadless: 'Headless (No Bar)', preNone: 'Manual API Only (0/12)',
+        liveMonitorLbl: 'Live Engine Monitor:',
+      },
+      tr: {
+        labStudioNav: 'Kombinasyon Stüdyosu',
+        labModulesNav: '10 Özellik Modülü',
+        labBadge: 'v1.7.0 · 12 Bağımsız Mod · 4.096 Kombinasyon · Canlı Kod Üretici',
+        labHeroTitle: 'Etkileşimli Özellik &amp; <em>Kombinasyon</em> Stüdyosu',
+        labHeroDesc: 'EchoDOM\'un tüm özelliklerini tek tek veya aşağıdaki 12 modun istediğiniz kombinasyonuyla deneyin. Her seçim sayfadaki canlı motoru anında günceller ve kopyalanmaya hazır HTML / JS kodunu üretir.',
+        studioTitle: '1. Mod & Yapılandırma Kombinasyon Oluşturucu',
+        testCurrentCombo: '▶ Aktif Kombinasyonu Şimdi Dene',
+        preAll: 'Tam Paket (12/12)', preArticle: 'Haber / Blog Okuyucu', preEcom: 'E-Ticaret & Form',
+        preSr: 'Ekran Okuyucu Dostu', preElderly: 'Yaşlı Dostu (0.85x)', preHeadless: 'Görünmez (Çubuksuz)', preNone: 'Sadece Manuel API (0/12)',
+        liveMonitorLbl: 'Canlı Motor Günlüğü:',
       },
       de: {
-        demoBadge: 'Interaktives Labor',
-        demoTitle: 'EchoDOM.js Interaktive Demo',
-        demoIntro: 'Diese Demo teilt das Design der Hauptseite. Drücken Sie auf Anhören oder Alt + R, um alle Funktionen live zu testen.',
-        demoIgnored: 'Dieser Absatz hat data-echodom-ignore und wird automatisch übersprungen.',
-        demoQuote: 'Eine gut gestaltete Website bietet ein Erlebnis, das man nicht nur sehen, sondern auch hören kann.',
-        apiTitle: 'EchoDOM API & Modustest',
-        apiDesc: 'Die folgenden Schaltflächen testen window.EchoDOM-Methoden und HTML-Attribute direkt:',
-        btnSpeak: 'Eigenen Text vorlesen',
-        btnPlay: 'Von vorn starten',
-        btnRate: 'Tempo 1.3x',
-        btnToggle: 'Eigener Umschalter',
-        btnReadArticle: 'Nur Artikel vorlesen',
-        btnVoice: 'Stimme wechseln (V)',
-        btnLimitModes: 'Modi einschränken',
-        btnAllModes: 'Alle Modi aktivieren',
-        btnDynamic: 'Dynamischen Absatz hinzufügen',
-        pronTitle: 'Aussprache, URL-Schutz & Mehrsprachigkeit',
-        tableTitle: 'Tabellenspalten-Test',
-        tableDesc: 'Jede Tabellenzelle wird zusammen mit ihrer Spaltenüberschrift vorgelesen.',
-        formTitle: 'Barrierefreier Formulartest (Tab)',
-        formDesc: 'Navigieren Sie im aktiven Modus mit Tab durch das Formular: erst das Label, dann das Eingabefeld.',
-        scrollTitle: 'Scroll-Testbereich',
+        labStudioNav: 'Kombinations-Studio',
+        labModulesNav: '10 Funktionsmodule',
+        labBadge: 'v1.7.0 · 12 Modi · 4.096 Kombinationen · Live-Code-Generator',
+        labHeroTitle: 'Interaktives Funktions- &amp; <em>Kombinations</em>-Studio',
+        labHeroDesc: 'Testen Sie jede Funktion einzeln oder kombinieren Sie beliebige der 12 Modi mit Live-Code-Generierung.',
+        studioTitle: '1. Modus- & Konfigurations-Baukasten',
+        testCurrentCombo: '▶ Aktive Kombination testen',
+        preAll: 'Vollpaket (12/12)', preArticle: 'Blog / Artikel', preEcom: 'E-Commerce & Formulare',
+        preSr: 'Screenreader-Sicher', preElderly: 'Seniorenfreundlich (0.85x)', preHeadless: 'Headless (Ohne Leiste)', preNone: 'Nur Manuelle API (0/12)',
+        liveMonitorLbl: 'Live-Monitor:',
       },
     };
 
-    function logMsg(msg) {
-      document.getElementById('event-log').textContent = msg;
-    }
-
-    function addAndScan() {
-      const area = document.getElementById('dynamic-area');
-      const p = document.createElement('p');
-      p.textContent = 'Bu paragraf sonradan eklendi ve EchoDOM.scan() ile kuyruğa dahil edildi.';
-      area.appendChild(p);
-      const items = window.EchoDOM.scan();
-      logMsg('Yeni öğe eklendi. Toplam taranan öğe: ' + items.length);
-    }
-
-    function runWcagAudit() {
-      const rep = window.EchoDOM.audit();
-      logMsg(`WCAG 2.2 Denetim Puanı: ${rep.score}/100 — Tespit edilen eksik: ${rep.issueCount}`);
-    }
-
-    function triggerLiveAlert() {
-      if (!window.EchoDOM.getState().activeMode) window.EchoDOM.activate(false);
-      document.getElementById('live-status-box').textContent =
-        'Sepetinize ürün eklendi! (Saat: ' + new Date().toLocaleTimeString() + ')';
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
-      if (!window.EchoDOM) return;
-      window.EchoDOM.on('change', (data) => {
-        logMsg(`Okunan (${data.index + 1}/${data.total}) [${data.type}]: ${data.text.slice(0, 60)}...`);
+      renderStudioUI();
+      syncStudioToEngine();
+
+      // Presets
+      document.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          const p = PRESETS[chip.dataset.preset];
+          if (!p) return;
+          MODE_META.forEach((m) => {
+            studioState.modes[m.key] =
+              p.modes === 'all' ? true : p.modes === 'none' ? false : p.modes.includes(m.key);
+          });
+          studioState.rate = p.rate;
+          studioState.pos = p.pos;
+          studioState.chars = p.chars;
+
+          document.getElementById('cfg-rate').value = String(p.rate);
+          document.getElementById('cfg-rate-val').textContent = p.rate + 'x';
+          document.getElementById('cfg-pos').value = p.pos;
+          document.getElementById('cfg-chars').value = String(p.chars);
+          renderStudioUI();
+          syncStudioToEngine();
+        });
       });
-      window.EchoDOM.on('end', () => logMsg('Okuma tamamlandı.'));
-      window.EchoDOM.on('error', (err) => logMsg('Hata: ' + (err.message || err.error)));
+
+      // Extra controls
+      document.getElementById('cfg-rate').addEventListener('input', (e) => {
+        studioState.rate = parseFloat(e.target.value);
+        document.getElementById('cfg-rate-val').textContent = studioState.rate.toFixed(2).replace(/\.00$/, '.0') + 'x';
+        syncStudioToEngine();
+      });
+      document.getElementById('cfg-pos').addEventListener('change', (e) => {
+        studioState.pos = e.target.value;
+        syncStudioToEngine();
+      });
+      document.getElementById('cfg-chars').addEventListener('change', (e) => {
+        studioState.chars = e.target.value === 'true';
+        syncStudioToEngine();
+      });
+
+      // Code tabs
+      document.querySelectorAll('.codegen-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.codegen-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          activeCodeTab = tab.dataset.codetab;
+          const enabledKeys = MODE_META.map((m) => m.key).filter((k) => studioState.modes[k]);
+          updateGeneratedCode(enabledKeys);
+        });
+      });
+
+      // Engine Events
+      if (window.EchoDOM) {
+        window.EchoDOM.on('change', (d) => setLog(`Speaking (${d.index + 1}/${d.total}) [${d.type}]: ${d.text.slice(0, 68)}`));
+        window.EchoDOM.on('activated', () => setLog('Active Mode ON — Shortcuts & Focus/Hover ready'));
+        window.EchoDOM.on('deactivated', () => setLog('Passive Mode — Returned to silent standby'));
+        window.EchoDOM.on('viewportDone', () => setLog('Viewport finished — Scroll down to auto-read new items'));
+        window.EchoDOM.on('error', (err) => setLog('Error: ' + (err.message || err.error)));
+      }
     });
   </script>
 </body>
