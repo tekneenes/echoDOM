@@ -581,18 +581,24 @@ EchoDOM.deactivate();</code></pre>
             <div class="demo-box" id="pron-de" lang="de">
               <strong>DE:</strong> 10 &lt; 20, 25°C, 50% Rabatt, €100 · Dr. Müller · z.B. 15 km
             </div>
+            <div class="demo-box" id="pron-mixed" lang="tr" data-echodom-words="en:Machine Learning, 10 < 20">
+              <strong>Mixed Inline (TR + EN):</strong> Bu projede <span lang="en">Web Speech API</span> ile Machine Learning ve 10 &lt; 20 kullandık.
+            </div>
             <div class="pill-group" data-echodom-ignore style="margin:0;">
               <button type="button" class="btn primary sm" data-echodom-read="#pron-tr">🔊 Speak TR</button>
               <button type="button" class="btn sm" data-echodom-read="#pron-en">🔊 Speak EN</button>
               <button type="button" class="btn sm" data-echodom-read="#pron-de">🔊 Speak DE</button>
+              <button type="button" class="btn sm" data-echodom-read="#pron-mixed">🔊 Speak Mixed (TR+EN)</button>
               <button type="button" class="btn sm" onclick="addCustomTermDemo()">+ Add Custom Rule ("WCAG" → "W C A G")</button>
             </div>
           </div>
           <div class="mod-code" data-echodom-ignore>
             <div class="mod-code-label"><span>Inline [lang] &amp; Custom Dictionary</span></div>
-            <pre class="code-block" style="padding:0;background:transparent;"><code>&lt;!-- Inline [lang] automatically switches voice &amp; dictionary --&gt;
-&lt;p lang="tr"&gt;10 &amp;lt; 20 ve %50 indirim&lt;/p&gt;
-&lt;p lang="de"&gt;10 &amp;lt; 20 und 50% Rabatt&lt;/p&gt;
+            <pre class="code-block" style="padding:0;background:transparent;"><code>&lt;!-- Inline &lt;span lang="en"&gt; OR data-echodom-words inside a Turkish sentence --&gt;
+&lt;p lang="tr" data-echodom-words="en:Machine Learning, 10 &amp;lt; 20"&gt;
+  Bu projede &lt;span lang="en"&gt;Web Speech API&lt;/span&gt; ile
+  Machine Learning ve 10 &amp;lt; 20 kullandık.
+&lt;/p&gt;
 
 // Add brand or acronym pronunciations:
 EchoDOM.setPronunciations({

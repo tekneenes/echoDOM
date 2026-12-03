@@ -144,8 +144,10 @@ const EchoDOM = require('echodom');</code></pre>
 &lt;!-- 3. Custom-styled toggle button --&gt;
 &lt;button data-echodom-toggle&gt;🔊 Voice Mode&lt;/button&gt;
 
-&lt;!-- 4. Inline language switching --&gt;
-&lt;p lang="tr"&gt;Bu paragraf Türkçe ses motoruyla okunur.&lt;/p&gt;</code></pre>
+&lt;!-- 4. Inline language switching (&lt;span lang&gt; or data-echodom-words) --&gt;
+&lt;p lang="tr" data-echodom-words="en:Machine Learning, 10 &amp;lt; 20"&gt;
+  Bu projede &lt;span lang="en"&gt;Web Speech API&lt;/span&gt; ile Machine Learning ve 10 &amp;lt; 20 kullandık.
+&lt;/p&gt;</code></pre>
       </section>
 
       <section id="modes" class="docs-card">

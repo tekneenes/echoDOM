@@ -10,7 +10,7 @@
  * - Reads visible viewport items (R) including leaf text <div>s, <nav> links, forms & tables.
  * - Full 10-language UI, form/table guidance, and symbol/URL normalizer (tr, en, de, fr, es, it, pt, ru, ar, nl).
  *
- * @version 1.7.0
+ * @version 1.7.1
  * @license CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
  */
 (function (global) {
@@ -791,17 +791,145 @@
     return (langHolder && langHolder.getAttribute('lang')) || state.config.lang;
   }
 
+  // data-echodom-words="en:Machine Learning, 10 < 20; de:Achtung" biçimini çözümler
+  function parseWordsAttr(attrStr) {
+    if (!attrStr || typeof attrStr !== 'string') return [];
+    const rules = [];
+    attrStr.split(';').forEach((group) => {
+      const colonIdx = group.indexOf(':');
+      if (colonIdx <= 0) return;
+      const lang = group.slice(0, colonIdx).trim();
+      const phrasesPart = group.slice(colonIdx + 1);
+      if (!lang || !phrasesPart) return;
+      phrasesPart.split(',').forEach((raw) => {
+        const phrase = raw.trim();
+        if (phrase) rules.push({ phrase, lang });
+      });
+    });
+    // Uzun ifadeleri önce eşleştir (ör. "Machine Learning" > "Machine")
+    rules.sort((a, b) => b.phrase.length - a.phrase.length);
+    return rules;
+  }
+
+  function splitTextByWords(text, baseLang, wordRules) {
+    if (!text) return [];
+    if (!wordRules || !wordRules.length) {
+      return [{ text, lang: baseLang }];
+    }
+
+    const pattern = wordRules
+      .map((r) => {
+        const esc = escapeRegex(r.phrase);
+        const startsWord = /^[A-Za-z0-9_\u00C0-\u024F\u0400-\u04FF]/.test(r.phrase);
+        const endsWord = /[A-Za-z0-9_\u00C0-\u024F\u0400-\u04FF]$/.test(r.phrase);
+        return (startsWord ? '(?<![A-Za-z0-9_\\u00C0-\\u024F])' : '') +
+          esc +
+          (endsWord ? '(?![A-Za-z0-9_\\u00C0-\\u024F])' : '');
+      })
+      .join('|');
+
+    const re = new RegExp(`(${pattern})`, 'g');
+    const out = [];
+    let lastIndex = 0;
+    let m;
+
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > lastIndex) {
+        const before = text.slice(lastIndex, m.index).trim();
+        if (before) out.push({ text: before, lang: baseLang });
+      }
+      const matched = m[0];
+      const rule = wordRules.find((r) => r.phrase === matched);
+      out.push({ text: matched, lang: rule ? rule.lang : baseLang });
+      lastIndex = re.lastIndex;
+    }
+
+    if (lastIndex < text.length) {
+      const rest = text.slice(lastIndex).trim();
+      if (rest) out.push({ text: rest, lang: baseLang });
+    }
+    return out.length ? out : [{ text, lang: baseLang }];
+  }
+
+  function collectInlineSegments(rootEl, baseLang) {
+    const rawPieces = [];
+
+    function walk(node, currentLang) {
+      if (!node) return;
+      if (node.nodeType === 3) {
+        const val = (node.nodeValue || '').replace(/\s+/g, ' ');
+        if (val.trim()) rawPieces.push({ text: val, lang: currentLang });
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'script' || tag === 'style' || tag === 'noscript' || tag === 'svg') return;
+      if (node.getAttribute('aria-hidden') === 'true' || node.getAttribute('data-echodom-ignore') !== null) return;
+
+      const nextLang = node.getAttribute('lang') || currentLang;
+      if (tag === 'img') {
+        const alt = (node.getAttribute('alt') || '').trim();
+        if (alt) rawPieces.push({ text: ' ' + alt + ' ', lang: nextLang });
+        return;
+      }
+      const children = node.childNodes;
+      for (let i = 0; i < children.length; i++) {
+        walk(children[i], nextLang);
+      }
+    }
+
+    walk(rootEl, baseLang);
+
+    // Aynı dildeki bitişik parçaları birleştir
+    const merged = [];
+    rawPieces.forEach((p) => {
+      const txt = p.text;
+      if (!txt.trim()) return;
+      const prev = merged[merged.length - 1];
+      if (prev && prev.lang === p.lang) {
+        prev.text = (prev.text + ' ' + txt).replace(/\s+/g, ' ').trim();
+      } else {
+        merged.push({ text: txt.replace(/\s+/g, ' ').trim(), lang: p.lang });
+      }
+    });
+    return merged;
+  }
+
+  function finalizeSegments(rawSegments, prefix, baseLang, wordRules) {
+    const splitAll = [];
+    rawSegments.forEach((seg) => {
+      const parts = splitTextByWords(seg.text, seg.lang, wordRules);
+      parts.forEach((p) => {
+        const norm = normalizePronunciation(p.text, p.lang);
+        if (norm) splitAll.push({ text: norm, lang: p.lang });
+      });
+    });
+
+    if (!splitAll.length) return [];
+
+    if (state.config.announceTypes && prefix) {
+      if (splitAll[0].lang === baseLang) {
+        splitAll[0].text = prefix + splitAll[0].text;
+      } else {
+        splitAll.unshift({ text: prefix.trim(), lang: baseLang });
+      }
+    }
+    return splitAll;
+  }
+
   function prepareElementText(el) {
-    if (!el) return { text: '', type: 'text', lang: state.config.lang };
+    if (!el) return { text: '', type: 'text', lang: state.config.lang, segments: [] };
 
     const tag = el.tagName.toLowerCase();
     const elLang = getElementLang(el);
 
     if (state.config.formGuidance && isFormControl(el)) {
+      const formTxt = buildFormAnnouncement(el, elLang);
       return {
-        text: buildFormAnnouncement(el, elLang),
+        text: formTxt,
         type: 'form',
         lang: elLang,
+        segments: formTxt ? [{ text: formTxt, lang: elLang }] : [],
       };
     }
 
@@ -809,25 +937,35 @@
       const clone = el.cloneNode(true);
       clone.querySelectorAll('input, textarea, select').forEach((c) => c.remove());
       const lblTxt = (clone.innerText || clone.textContent || '').replace(/\s+/g, ' ').trim();
+      const norm = lblTxt ? normalizePronunciation(lblTxt, elLang) : '';
       return {
-        text: lblTxt ? normalizePronunciation(lblTxt, elLang) : '',
+        text: norm,
         type: 'label',
         lang: elLang,
+        segments: norm ? [{ text: norm, lang: elLang }] : [],
       };
     }
 
+    const wordsHolder = el.closest && el.closest('[data-echodom-words]');
+    const wordRules = wordsHolder ? parseWordsAttr(wordsHolder.getAttribute('data-echodom-words')) : [];
+
     let rawText = '';
+    let inlineSegs = null;
     if (tag === 'img') {
       rawText = el.getAttribute('alt') || el.getAttribute('title') || '';
     } else if (tag === 'input') {
       rawText = el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '';
+    } else if (el.getAttribute('aria-label')) {
+      rawText = el.getAttribute('aria-label');
+    } else if (el.querySelector && el.querySelector('[lang]') && el.childNodes && el.childNodes.length) {
+      inlineSegs = collectInlineSegments(el, elLang);
+      rawText = inlineSegs.map((s) => s.text).join(' ');
     } else {
       const childImgAlt =
         el.querySelector && el.querySelector('img[alt]')
           ? el.querySelector('img[alt]').getAttribute('alt')
           : '';
       rawText =
-        el.getAttribute('aria-label') ||
         el.innerText ||
         el.textContent ||
         childImgAlt ||
@@ -839,7 +977,7 @@
     if (!cleanText && tag === 'a') {
       cleanText = extractFallbackLinkName(el);
     }
-    if (!cleanText) return { text: '', type: 'text', lang: elLang };
+    if (!cleanText) return { text: '', type: 'text', lang: elLang, segments: [] };
 
     let type = 'text';
     let prefix = '';
@@ -865,23 +1003,37 @@
       prefix = t('typeQuote', elLang) + ': ';
     }
 
-    const normalized = normalizePronunciation(cleanText, elLang);
-
     if (tag === 'td' && state.config.announceTypes) {
       const colHeader = getTableHeaderForCell(el);
       if (colHeader) {
+        const hdrPrefix = normalizePronunciation(colHeader, elLang) + ': ';
+        const segs = finalizeSegments(
+          inlineSegs || [{ text: cleanText, lang: elLang }],
+          hdrPrefix,
+          elLang,
+          wordRules
+        );
         return {
-          text: `${normalizePronunciation(colHeader, elLang)}: ${normalized}`,
+          text: segs.map((s) => s.text).join(' '),
           type: 'cell',
           lang: elLang,
+          segments: segs,
         };
       }
     }
 
-    const finalText =
-      state.config.announceTypes && prefix ? prefix + normalized : normalized;
-
-    return { text: finalText, type, lang: elLang };
+    const segments = finalizeSegments(
+      inlineSegs || [{ text: cleanText, lang: elLang }],
+      prefix,
+      elLang,
+      wordRules
+    );
+    return {
+      text: segments.map((s) => s.text).join(' '),
+      type,
+      lang: elLang,
+      segments,
+    };
   }
 
   // Aktif modda form etiketlerini (<label>) ve özel kutuları Tab sırasına dahil eder:
@@ -971,11 +1123,11 @@
       }
       if (ancestorSelected) continue;
 
-      const { text, type, lang } = prepareElementText(el);
+      const { text, type, lang, segments } = prepareElementText(el);
       if (!text) continue;
 
       selectedSet.add(el);
-      result.push({ el, text, type, lang });
+      result.push({ el, text, type, lang, segments });
     }
 
     state.items = result;
@@ -1108,14 +1260,27 @@
     }
   }
 
-  function speakChunk(sessionId, langStr, onComplete) {
+  function buildChunkQueueFromSegments(segments, fallbackLang) {
+    const queue = [];
+    (segments || []).forEach((seg) => {
+      if (!seg || !seg.text) return;
+      chunkText(seg.text).forEach((part) => {
+        if (part) queue.push({ text: part, lang: seg.lang || fallbackLang });
+      });
+    });
+    return queue;
+  }
+
+  function speakChunk(sessionId, onComplete) {
     if (sessionId !== state.sessionId) return;
     if (state.chunkIndex >= state.chunkQueue.length) {
       onComplete();
       return;
     }
 
-    const text = state.chunkQueue[state.chunkIndex];
+    const chunkItem = state.chunkQueue[state.chunkIndex];
+    const text = typeof chunkItem === 'string' ? chunkItem : chunkItem.text;
+    const langStr = typeof chunkItem === 'string' ? state.config.lang : chunkItem.lang;
     const voice = findVoiceForLang(langStr);
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = voice ? voice.lang : (langStr || state.config.lang);
@@ -1129,7 +1294,7 @@
     utterance.onend = () => {
       if (sessionId !== state.sessionId) return;
       state.chunkIndex += 1;
-      speakChunk(sessionId, langStr, onComplete);
+      speakChunk(sessionId, onComplete);
     };
 
     utterance.onerror = (e) => {
@@ -1138,7 +1303,7 @@
       const errCode = e.error || 'speech_error';
       emit('error', { error: errCode, message: `[EchoDOM] Speech error: ${errCode}` });
       state.chunkIndex += 1;
-      speakChunk(sessionId, langStr, onComplete);
+      speakChunk(sessionId, onComplete);
     };
 
     window.speechSynthesis.speak(utterance);
@@ -1185,10 +1350,13 @@
       type: item.type,
     });
 
-    state.chunkQueue = chunkText(item.text);
+    state.chunkQueue = buildChunkQueueFromSegments(
+      item.segments && item.segments.length ? item.segments : [{ text: item.text, lang: item.lang }],
+      item.lang
+    );
     state.chunkIndex = 0;
 
-    speakChunk(sessionId, item.lang, () => {
+    speakChunk(sessionId, () => {
       if (sessionId !== state.sessionId) return;
       state.activeIndex += 1;
       speakActiveItem(sessionId);
@@ -1385,15 +1553,20 @@
     const opts = options || {};
     let text = '';
     let langStr = state.config.lang;
+    let segments = [];
     let targetEl = null;
 
     if (typeof textOrElement === 'string') {
       text = normalizePronunciation(textOrElement.trim(), langStr);
+      if (text) segments = [{ text, lang: langStr }];
     } else if (textOrElement && textOrElement.nodeType === 1) {
       targetEl = textOrElement;
       const prepared = prepareElementText(targetEl);
       text = prepared.text;
       langStr = prepared.lang;
+      segments = prepared.segments && prepared.segments.length
+        ? prepared.segments
+        : (text ? [{ text, lang: langStr }] : []);
     }
 
     if (!text) return false;
@@ -1411,10 +1584,10 @@
     startKeepAlive();
     updateWidget();
 
-    state.chunkQueue = chunkText(text);
+    state.chunkQueue = buildChunkQueueFromSegments(segments, langStr);
     state.chunkIndex = 0;
 
-    speakChunk(currentSession, langStr, () => {
+    speakChunk(currentSession, () => {
       if (currentSession !== state.sessionId) return;
       state.speaking = false;
       state.paused = false;
@@ -2400,7 +2573,7 @@
   /** @type {import('./echodom').EchoDOMAPI} */
   const EchoDOM = {
     __loaded: true,
-    version: '1.7.0',
+    version: '1.7.1',
     /** EchoDOM'u manuel başlatır / Initializes EchoDOM */
     init,
     /** Sayfayı WCAG 2.2 AA yapısal kurallarına göre denetler / Audits page for WCAG 2.2 structural issues */

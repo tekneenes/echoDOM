@@ -12,6 +12,10 @@
     {
       "name": "data-echodom-toggle",
       "description": "EchoDOM: Tıklandığında sesli okuma modunu açar veya kapatır (özel tasarım butonlar için) / Toggles EchoDOM active reading mode."
+    },
+    {
+      "name": "data-echodom-words",
+      "description": "EchoDOM: Cümle içindeki belirli kelime veya sembolleri başka dilde okutur (ör. 'en:Machine Learning, 10 < 20; de:Achtung') / Speaks specific inline phrases in another language."
     }
   ]
 }

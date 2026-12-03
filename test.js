@@ -85,6 +85,7 @@ function createMockContext(lang = 'tr-TR') {
       ],
       speak(utt) {
         spokenUtterances.push(utt);
+        if (typeof utt.onend === 'function') utt.onend();
       },
       cancel: noop,
       pause: noop,
@@ -238,6 +239,55 @@ const pkg = require('./package.json');
   const report = EchoDOM.audit({ silent: true });
   assert.strictEqual(typeof report.score, 'number');
   assert.ok(report.issues.some((i) => i.rule === 'main-landmark'));
+}
+
+// 7. Satır içi <span lang="en"> ve data-echodom-words çoklu dil parçalama testi
+{
+  const EchoDOM = createMockContext('tr-TR');
+  const mixedSpanEl = {
+    nodeType: 1,
+    tagName: 'P',
+    childNodes: [
+      { nodeType: 3, nodeValue: 'Bu projede ' },
+      {
+        nodeType: 1,
+        tagName: 'SPAN',
+        childNodes: [{ nodeType: 3, nodeValue: '10 < 20' }],
+        getAttribute: (a) => (a === 'lang' ? 'en' : null),
+        hasAttribute: () => false,
+      },
+      { nodeType: 3, nodeValue: ' testini yaptık.' },
+    ],
+    getAttribute: () => null,
+    querySelector: (sel) => (sel === '[lang]' ? {} : null),
+    closest: () => null,
+    classList: { add: () => {}, remove: () => {} },
+  };
+  spokenUtterances.length = 0;
+  EchoDOM.speak(mixedSpanEl);
+  assert.strictEqual(spokenUtterances.length, 3, 'Cümle 3 ayrı dil parçasına bölünmeli');
+  assert.strictEqual(spokenUtterances[0].lang, 'tr-TR');
+  assert.strictEqual(spokenUtterances[1].lang, 'en-US');
+  assert.strictEqual(spokenUtterances[1].text, '10 less than 20');
+  assert.strictEqual(spokenUtterances[2].lang, 'tr-TR');
+
+  const wordsAttrEl = {
+    nodeType: 1,
+    tagName: 'P',
+    innerText: 'Burada Machine Learning ve 10 < 20 var.',
+    textContent: 'Burada Machine Learning ve 10 < 20 var.',
+    getAttribute: (a) => (a === 'data-echodom-words' ? 'en:Machine Learning, 10 < 20' : null),
+    querySelector: () => null,
+    closest: (sel) => (sel === '[data-echodom-words]' ? wordsAttrEl : null),
+    classList: { add: () => {}, remove: () => {} },
+  };
+  spokenUtterances.length = 0;
+  EchoDOM.speak(wordsAttrEl);
+  assert.strictEqual(spokenUtterances.length, 5);
+  assert.strictEqual(spokenUtterances[1].lang, 'en-US');
+  assert.strictEqual(spokenUtterances[1].text, 'Machine Learning');
+  assert.strictEqual(spokenUtterances[3].lang, 'en-US');
+  assert.strictEqual(spokenUtterances[3].text, '10 less than 20');
 }
 
 console.log('✅ Tüm EchoDOM birim testleri başarıyla geçti!');
